@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Câmera de ic_camera.xml sobre fundo claro. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="oval"><solid android:color="#E8EEFB" /><size android:width="48dp" android:height="48dp" /></shape></item>
+    <item android:width="24dp" android:height="24dp" android:gravity="center" android:drawable="@drawable/ic_camera" />
+</layer-list>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/atalho" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal">
+<FrameLayout android:id="@+id/botao" android:layout_width="46dp" android:layout_height="46dp" android:contentDescription="">
+    <ImageView android:id="@+id/botao_circulo" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:src="@drawable/widget_circulo" android:tint="@color/widget_botao" android:importantForAccessibility="no" />
+    <ImageView android:id="@+id/botao_icone" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="11dp"
+        android:src="@drawable/widget_ic_escanear" android:tint="@color/widget_icone" android:importantForAccessibility="no" />
+</FrameLayout>
+<TextView android:id="@+id/nome" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Escanear"
+    android:textColor="@color/widget_texto" android:textSize="11.5sp" android:maxLines="1" android:ellipsize="end" android:layout_marginTop="3dp" />
+</LinearLayout>

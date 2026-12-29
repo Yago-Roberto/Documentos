@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <!-- Paleta do sistema. Sem sufixo, a cor acompanha o modo claro ou escuro do telefone -->
+    <!-- Fundo e opacidades medidos no widget do Calendário da One UI, em três níveis -->
+    <color name="widget_fundo0_claro">#59FCFCFE</color>
+    <color name="widget_fundo0_escuro">#7F000000</color>
+    <color name="widget_fundo0">@color/widget_fundo0_claro</color>
+    <color name="widget_fundo1_claro">#A6FCFCFE</color>
+    <color name="widget_fundo1_escuro">#D9000000</color>
+    <color name="widget_fundo1">@color/widget_fundo1_claro</color>
+    <color name="widget_fundo2_claro">#FFFCFCFE</color>
+    <color name="widget_fundo2_escuro">#FF000000</color>
+    <color name="widget_fundo2">@color/widget_fundo2_claro</color>
+    <color name="widget_texto_claro">@android:color/system_neutral1_900</color>
+    <color name="widget_texto_escuro">@android:color/system_neutral1_50</color>
+    <color name="widget_texto">@color/widget_texto_claro</color>
+    <color name="widget_apoio_claro">@android:color/system_neutral2_600</color>
+    <color name="widget_apoio_escuro">@android:color/system_neutral2_300</color>
+    <color name="widget_apoio">@color/widget_apoio_claro</color>
+    <color name="widget_botao_claro">@android:color/system_accent1_100</color>
+    <color name="widget_botao_escuro">@android:color/system_accent2_700</color>
+    <color name="widget_botao">@color/widget_botao_claro</color>
+    <color name="widget_icone_claro">@android:color/system_accent1_800</color>
+    <color name="widget_icone_escuro">@android:color/system_accent1_100</color>
+    <color name="widget_icone">@color/widget_icone_claro</color>
+    <color name="widget_destaque_claro">@android:color/system_accent1_600</color>
+    <color name="widget_destaque_escuro">@android:color/system_accent1_200</color>
+    <color name="widget_destaque">@color/widget_destaque_claro</color>
+    <color name="widget_sobre_claro">@android:color/system_accent1_0</color>
+    <color name="widget_sobre_escuro">@android:color/system_accent1_800</color>
+    <color name="widget_sobre">@color/widget_sobre_claro</color>
+    <color name="widget_item_claro">#8CFFFFFF</color>
+    <color name="widget_item_escuro">#1FFFFFFF</color>
+    <color name="widget_item">@color/widget_item_claro</color>
+    <string name="widget_fixados">Arquivos fixados</string>
+    <string name="widget_fixados_descricao">Abre os arquivos que você fixou</string>
+    <string name="widget_scanner">Scanner</string>
+    <string name="widget_scanner_descricao">Abre a câmera para digitalizar</string>
+    <string name="widget_atalhos">Ferramentas rápidas</string>
+    <string name="widget_atalhos_descricao">Atalhos para as ferramentas que você escolher</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mesmas três folhas em silhueta: o Android pinta com a cor do tema nos ícones temáticos. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#000000" android:fillAlpha="0.55" android:pathData="M33.56,38.70C33.56,36.89 34.71,35.92 36.34,36.16L38.76,36.59L38.76,71.90L36.34,72.32C34.71,72.56 33.56,71.54 33.56,69.84z" />
+    <path android:fillColor="#000000" android:fillAlpha="0.75" android:pathData="M40.39,35.74C40.39,33.80 41.66,32.72 43.48,33.02L47.59,33.80L47.59,74.68L43.48,75.53C41.66,75.77 40.39,74.68 40.39,72.75z" />
+    <path android:fillColor="#000000" android:fillAlpha="1" android:pathData="M49.22,33.56C49.22,31.45 50.73,30.30 52.79,30.72L64.28,33.14L64.76,39.12C65.01,42.75 66.58,44.81 70.08,45.17L74.50,46.14L74.50,70.45C74.50,72.14 73.71,73.11 72.14,73.47L52.79,77.46C50.73,77.82 49.22,76.62 49.22,74.56z" />
+    <path android:fillColor="#000000" android:fillAlpha="0.75" android:pathData="M66.21,34.05L74.20,43.96L70.21,43.12C67.79,42.75 66.70,41.42 66.58,39.12z" />
+</vector>

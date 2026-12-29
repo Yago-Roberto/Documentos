@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <color name="widget_fundo0">@color/widget_fundo0_escuro</color>
+    <color name="widget_fundo1">@color/widget_fundo1_escuro</color>
+    <color name="widget_fundo2">@color/widget_fundo2_escuro</color>
+    <color name="widget_texto">@color/widget_texto_escuro</color>
+    <color name="widget_apoio">@color/widget_apoio_escuro</color>
+    <color name="widget_botao">@color/widget_botao_escuro</color>
+    <color name="widget_icone">@color/widget_icone_escuro</color>
+    <color name="widget_destaque">@color/widget_destaque_escuro</color>
+    <color name="widget_sobre">@color/widget_sobre_escuro</color>
+    <color name="widget_item">@color/widget_item_escuro</color>
+</resources>

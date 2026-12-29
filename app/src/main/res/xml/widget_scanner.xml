@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- 2x1 por padrão, de 1x1 a 2x2 ou maior -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:targetCellWidth="2" android:targetCellHeight="1"
+    android:minWidth="110dp" android:minHeight="40dp"
+    android:minResizeWidth="40dp" android:minResizeHeight="40dp"
+    android:maxResizeWidth="420dp" android:maxResizeHeight="480dp"
+    android:resizeMode="horizontal|vertical"
+    android:initialLayout="@layout/widget_scanner_2" android:previewLayout="@layout/widget_scanner_2"
+    android:configure="com.docs.yrrc.widget.ConfigurarWidget"
+    android:widgetFeatures="reconfigurable|configuration_optional"
+    android:description="@string/widget_scanner_descricao"
+    android:widgetCategory="home_screen" android:updatePeriodMillis="0"
+    app:widgetStyle="colorful"
+    app:widgetSize="tiny|small|medium"
+    app:previewLayoutSmall="@layout/widget_scanner_2"
+    app:previewLayoutMedium="@layout/widget_scanner_4" />

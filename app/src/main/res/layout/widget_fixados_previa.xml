@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_fundo" android:backgroundTint="@color/widget_fundo1" android:theme="@android:style/Theme.DeviceDefault.DayNight" android:orientation="vertical" android:paddingHorizontal="12dp" android:paddingTop="11dp" android:paddingBottom="9dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="34dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="6dp" android:layout_marginBottom="4dp">
+<TextView android:id="@+id/titulo" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Fixados"
+    android:textColor="@color/widget_texto" android:textSize="15sp" android:textFontWeight="600" android:maxLines="1" android:ellipsize="end" />
+<FrameLayout android:id="@+id/fixar" android:layout_width="34dp" android:layout_height="34dp" android:contentDescription="Fixar arquivos">
+    <ImageView android:id="@+id/fixar_circulo" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:src="@drawable/widget_circulo" android:tint="@color/widget_botao" android:importantForAccessibility="no" />
+    <ImageView android:id="@+id/fixar_icone" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="7dp"
+        android:src="@drawable/widget_ic_mais" android:tint="@color/widget_icone" android:importantForAccessibility="no" />
+</FrameLayout>
+</LinearLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="46dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="8dp"
+    android:background="@drawable/widget_item" android:backgroundTint="@color/widget_item">
+<FrameLayout android:layout_width="28dp" android:layout_height="35dp">
+    <TextView android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:background="@drawable/widget_folha" android:backgroundTint="@color/widget_botao"
+        android:text="PDF" android:textColor="@color/widget_icone" android:textSize="9dp" android:textFontWeight="700" android:maxLines="1" />
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no" />
+</FrameLayout>
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:orientation="vertical">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Contrato.pdf"
+    android:textColor="@color/widget_texto" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="PDF · 1,2 MB"
+    android:textColor="@color/widget_apoio" android:textSize="11.5sp" android:maxLines="1" android:ellipsize="end" />
+</LinearLayout>
+</LinearLayout>
+<FrameLayout android:layout_width="1dp" android:layout_height="5dp" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="46dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="8dp"
+    android:background="@drawable/widget_item" android:backgroundTint="@color/widget_item">
+<FrameLayout android:layout_width="28dp" android:layout_height="35dp">
+    <TextView android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:background="@drawable/widget_folha" android:backgroundTint="@color/widget_botao"
+        android:text="PDF" android:textColor="@color/widget_icone" android:textSize="9dp" android:textFontWeight="700" android:maxLines="1" />
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no" />
+</FrameLayout>
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:orientation="vertical">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Orçamento.pdf"
+    android:textColor="@color/widget_texto" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="PDF · 48 KB"
+    android:textColor="@color/widget_apoio" android:textSize="11.5sp" android:maxLines="1" android:ellipsize="end" />
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>

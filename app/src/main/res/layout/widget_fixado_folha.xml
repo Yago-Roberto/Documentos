@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/arquivo" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal">
+<FrameLayout android:layout_width="54dp" android:layout_height="67dp">
+    <TextView android:id="@+id/tipo" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:background="@drawable/widget_folha" android:backgroundTint="@color/widget_botao"
+        android:text="PDF" android:textColor="@color/widget_icone" android:textSize="12dp" android:textFontWeight="700" android:maxLines="1" />
+    <ImageView android:id="@+id/miniatura" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no" />
+</FrameLayout>
+<TextView android:id="@+id/nome" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Arquivo"
+    android:textColor="@color/widget_texto" android:textSize="11.5sp" android:maxLines="1" android:ellipsize="end" android:layout_marginTop="4dp" />
+</LinearLayout>

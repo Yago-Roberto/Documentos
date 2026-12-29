@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_fundo" android:backgroundTint="@color/widget_fundo1" android:theme="@android:style/Theme.DeviceDefault.DayNight">
+<FrameLayout android:id="@+id/escanear" android:layout_width="44dp" android:layout_height="44dp" android:layout_gravity="center" android:contentDescription="Escanear">
+    <ImageView android:id="@+id/escanear_circulo" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:src="@drawable/widget_circulo" android:tint="@color/widget_destaque" android:importantForAccessibility="no" />
+    <ImageView android:id="@+id/escanear_icone" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="10dp"
+        android:src="@drawable/widget_ic_escanear" android:tint="@color/widget_sobre" android:importantForAccessibility="no" />
+</FrameLayout>
+</FrameLayout>

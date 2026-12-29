@@ -1,0 +1,190 @@
+name: android
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      TEM_CHAVE: ${{ secrets.ASSINATURA_BASE64 != '' && 'sim' || 'nao' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - uses: actions/cache@v4
+        with:
+          path: .libreoffice-cache
+          key: libreoffice-26.2.7.3-fdroid
+
+      - name: Motor do LibreOffice
+        run: ./scripts/libreoffice.sh
+
+      - name: LibreDWG para desenhos DWG
+        run: ./scripts/libredwg.sh
+
+      - name: Modelos de reconhecimento de texto
+        run: ./scripts/ocr.sh
+
+      - name: Testes do núcleo do conversor
+        run: ./gradlew :app:testDebugUnitTest --console=plain 2>&1 | tee apk.log; exit ${PIPESTATUS[0]}
+
+      - name: APK de debug
+        run: ./gradlew :app:assembleDebug --console=plain 2>&1 | tee apk.log; exit ${PIPESTATUS[0]}
+
+      - name: Tamanho do APK
+        if: success()
+        run: |
+          for f in app/build/outputs/apk/debug/*.apk; do
+            echo "::notice title=APK::$(basename "$f") com $(du -h "$f" | cut -f1)"
+          done
+
+      # APK com a chave fixa, só ao publicar uma versão na aba Releases e se os secrets da assinatura existirem.
+      - name: APK de release assinado
+        if: ${{ github.event_name == 'release' && env.TEM_CHAVE == 'sim' }}
+        env:
+          ASSINATURA_ARQUIVO: ${{ runner.temp }}/release.jks
+          ASSINATURA_SENHA: ${{ secrets.ASSINATURA_SENHA }}
+          ASSINATURA_ALIAS: ${{ secrets.ASSINATURA_ALIAS }}
+          ASSINATURA_SENHA_CHAVE: ${{ secrets.ASSINATURA_SENHA_CHAVE }}
+          ASSINATURA_BASE64: ${{ secrets.ASSINATURA_BASE64 }}
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ github.event.release.tag_name }}
+        run: |
+          echo "$ASSINATURA_BASE64" | base64 -d > "$ASSINATURA_ARQUIVO"
+          ./gradlew :app:assembleRelease --console=plain 2>&1 | tee apk.log; s=${PIPESTATUS[0]}
+          rm -f "$ASSINATURA_ARQUIVO"
+          [ "$s" = 0 ] || exit "$s"
+          v=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          mkdir -p saida && cp app/build/outputs/apk/release/app-arm64-v8a-release.apk "saida/Documentos-$v.apk"
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          cert=$("$bt/apksigner" verify --print-certs saida/*.apk | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
+          [ -n "$cert" ] || { echo "::error title=Assinatura::O APK saiu sem assinatura"; exit 1; }
+          echo "::notice title=Certificado do APK::SHA-256 $cert"
+          if "$bt/aapt2" dump permissions saida/*.apk | grep -q "android.permission.INTERNET"; then echo "::error title=Permissões::O APK pede acesso à internet"; exit 1; fi
+          gh release upload "$VERSAO" saida/*.apk --clobber
+
+      - name: Erros em anotações
+        if: failure()
+        run: |
+          [ -f apk.log ] || exit 0
+          grep -nE '^e: |error:|What went wrong|Could not' apk.log | head -60 | while IFS= read -r line; do
+            echo "::error title=apk.log::${line:0:900}"
+          done
+          grep -nA8 'What went wrong' apk.log | head -40 | tr '\n' ' ' | cut -c1-2000 | sed 's/^/::error title=detalhe::/'
+
+  aparelho:
+    needs: build
+    if: github.event_name != 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - uses: actions/cache@v4
+        with:
+          path: .libreoffice-cache
+          key: libreoffice-26.2.7.3-fdroid
+
+      - name: Motor do LibreOffice
+        run: ./scripts/libreoffice.sh
+
+      - name: LibreDWG para desenhos DWG
+        run: ./scripts/libredwg.sh
+
+      - name: Modelos de reconhecimento de texto
+        run: ./scripts/ocr.sh
+
+      - name: Libera espaço em disco para o emulador
+        run: |
+          df -h / | tail -1
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost \
+            /usr/local/lib/node_modules /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/powershell || true
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          df -h / | tail -1
+
+      - name: Liga a KVM para o emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Testes no emulador e prints
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: false
+          emulator-boot-timeout: 900
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            ./gradlew :app:connectedDebugAndroidTest --console=plain -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true 2>&1 | tee aparelho.log
+            mkdir -p prints && adb pull /sdcard/Android/data/com.docs.yrrc.debug/files/prints prints || true
+            adb logcat -d -v brief > prints/logcat-completo.txt || true
+            grep -iE "libreoffice|LibreOfficeKit|lo-native|lo_bootstrap|LOBootstrap|docdwg|DEBUG  |F DEBUG|AndroidRuntime|FATAL|SIGSEGV|SIGABRT|backtrace|UnsatisfiedLink|yrrc" prints/logcat-completo.txt | tail -400 > prints/logcat.txt || true
+            test -f app/build/outputs/androidTest-results/connected/debug/TEST-*.xml || ls app/build/outputs/androidTest-results/connected/ -R | head -20
+            grep -q "BUILD SUCCESSFUL" aparelho.log
+
+      - name: Resumo dos testes
+        if: always()
+        run: |
+          f=$(ls app/build/outputs/androidTest-results/connected/debug/*.xml 2>/dev/null | head -1)
+          [ -n "$f" ] || f=$(find app/build/outputs/androidTest-results -name '*.xml' | head -1)
+          if [ -n "$f" ]; then
+            T=$(grep -o 'tests="[0-9]*"' "$f" | head -1); F=$(grep -o 'failures="[0-9]*"' "$f" | head -1)
+            echo "::notice title=Testes no aparelho::$T $F"
+            grep -A3 '<failure' "$f" | head -40 | tr '\n' ' ' | cut -c1-2500 | sed 's/^/::error title=falha::/'
+          fi
+          [ -f aparelho.log ] && grep -nE '^e: |What went wrong|FAILED' aparelho.log | head -20 | while IFS= read -r l; do echo "::error title=log::${l:0:800}"; done || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prints-do-emulador
+          path: |
+            prints/
+            app/build/outputs/androidTest-results/
+          retention-days: 3
+
+      - name: Guarda os prints no branch prints-ci
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          mkdir -p /tmp/p
+          d=$(find prints -name '*.png' -printf '%h\n' | head -1)
+          [ -n "$d" ] && cp "$d"/*.png /tmp/p/
+          [ -f prints/logcat.txt ] && cp prints/logcat.txt /tmp/p/
+          ls /tmp/p | grep -q . || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan prints-ci
+          git rm -rfq . && git clean -fdxq
+          cp /tmp/p/* .
+          git add -A
+          git commit -qm "Prints da execução ${{ github.run_id }}"
+          git push -qf origin prints-ci

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Desenho próprio. Gerado por scripts/icones.py: não edite à mão. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M7.25,3.75 H16.75 A2.5,2.5 0 0 1 19.25,6.25 V17.75 A2.5,2.5 0 0 1 16.75,20.25 H7.25 A2.5,2.5 0 0 1 4.75,17.75 V6.25 A2.5,2.5 0 0 1 7.25,3.75 Z" android:strokeColor="#FFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M7.75,8.6 L9.15,10 L11.6,7.5" android:strokeColor="#FFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M13.5,8.75 H16.25" android:strokeColor="#FFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M8.75,12.75 H15.25 A1,1 0 0 1 16.25,13.75 V15 A1,1 0 0 1 15.25,16 H8.75 A1,1 0 0 1 7.75,15 V13.75 A1,1 0 0 1 8.75,12.75 Z" android:strokeColor="#FFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M7.75,18.25 H11.5" android:strokeColor="#FFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

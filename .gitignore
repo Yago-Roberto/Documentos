@@ -1,0 +1,19 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+.DS_Store
+
+# Motor do LibreOffice baixado no CI
+app/src/libreoffice/
+.libreoffice-cache/
+app/src/libredwg/
+
+# Modelos do OCR baixados por scripts/ocr.sh
+app/src/ocr/
+
+# Python
+__pycache__/
