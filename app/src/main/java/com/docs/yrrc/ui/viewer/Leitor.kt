@@ -36,6 +36,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -674,7 +677,9 @@ private fun TiraPaginas(e: EstadoLeitor, aVista: IntRange, noturno: Boolean, mod
         val v = lista.layoutInfo.visibleItemsInfo
         if (v.none { it.index == atual && it.offset >= 0 && it.offset + it.size <= lista.layoutInfo.viewportEndOffset }) lista.animateScrollToItem(atual, -300)
     }
-    LazyColumn(modifier.clipToBounds().background(cs.background), lista, PaddingValues(top = 92.dp, bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally,
+    // A barra do leitor começa abaixo da barra de status, que varia de um aparelho para outro
+    val topo = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    LazyColumn(modifier.clipToBounds().background(cs.background), lista, PaddingValues(top = topo + 82.dp, bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         itemsIndexed(doc.paginas, key = { i, _ -> i }) { i, t ->
             val versao = e.versoes[i] ?: 0

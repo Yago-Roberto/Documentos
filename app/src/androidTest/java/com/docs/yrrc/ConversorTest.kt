@@ -44,7 +44,7 @@ class ConversorTest {
         val entradas = listOfNotNull(
             pdfTabela, Amostras.docx(File(pasta, "Memorial.docx")), Amostras.rtf(File(pasta, "Vistoria.rtf")),
             Amostras.fods(File(pasta, "Pesos.fods")), Amostras.texto(File(pasta, "Notas.md")), Amostras.csv(File(pasta, "Armaduras.csv")),
-            Amostras.epub(File(pasta, "Manual.epub")), Amostras.jpg(File(pasta, "Foto.jpg"), 800, 600, Color.BLUE),
+            Amostras.epub(File(pasta, "Manual.epub")), digitalizada(0f, "Foto").let { File(pasta, "Foto.jpg") },
             File(pasta, "Dados.json").apply { writeText("[{\"a\":1,\"b\":\"x\"}]") },
             File(pasta, "Pagina.html").apply { writeText("<h1>Oi</h1><p>Texto</p>") },
             File(pasta, "Fala.srt").apply { writeText("1\n00:00:01,000 --> 00:00:02,000\nOlá\n") }, dwg,
@@ -157,6 +157,15 @@ class ConversorTest {
         digitalizada(0f, "Foto de texto")
         val t = conv(File(pasta, "Foto de texto.jpg"), "txt").single().readText()
         assertTrue(t, t.contains("profundidade média"))
+    }
+
+    /** Sem nenhuma letra na foto, o conversor avisa em vez de entregar um arquivo vazio. */
+    @Test fun fotoSemTextoAvisa() = runBlocking {
+        val azul = Amostras.jpg(File(pasta, "Sem texto.jpg"), 800, 600, Color.BLUE)
+        for ((alvo, aviso) in listOf("txt" to "texto", "xlsx" to "tabela")) {
+            val e = runCatching { conv(azul, alvo) }.exceptionOrNull()
+            assertTrue("$alvo: $e", e is IllegalStateException && e.message.orEmpty().contains(aviso))
+        }
     }
 
     /** O texto invisível precisa cair em cima do texto da imagem, também com a página girada no PDF. */

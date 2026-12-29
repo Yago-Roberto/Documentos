@@ -3,6 +3,8 @@
 App Android nativo, em Kotlin com Jetpack Compose, para ler, anotar e converter documentos no próprio aparelho,
 com visual inspirado na One UI e cores dinâmicas do sistema. Não pede acesso à internet: nenhum arquivo sai do celular.
 
+![Cinco telas do app: recentes, leitor com texto selecionado, ferramentas no modo escuro, conversão para PDF e leitor no modo escuro](imagens/telas.webp)
+
 O motor de documentos é o [MuPDF](https://mupdf.com) (Artifex), sob a AGPL-3.0. O que isso muda para quem distribui o
 app está em [Licença](#licença).
 
