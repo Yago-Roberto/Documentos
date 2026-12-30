@@ -333,7 +333,7 @@ private fun Organizar(vm: AppViewModel, uriInicial: Uri?, nomeInicial: String?) 
     }
     Esqueleto(
         Ferramenta.ORGANIZAR.titulo,
-        if (miniaturas.isEmpty()) Ferramenta.ORGANIZAR.descricao else "Segure e arraste para mudar a ordem. Toque para girar ou excluir.",
+        if (miniaturas.isEmpty()) Ferramenta.ORGANIZAR.descricao else "Segure e arraste para mudar a ordem. Toque para girar ou apagar.",
         { vm.voltar() }, "Salvar PDF", ordem.isNotEmpty() && local != null, {
             val f = local ?: return@Esqueleto
             val a = arq ?: return@Esqueleto

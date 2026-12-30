@@ -25,7 +25,7 @@ import kotlinx.coroutines.withContext
 enum class Ferramenta(val titulo: String, val descricao: String) {
     JUNTAR("Juntar", "Une vários arquivos num PDF só, na ordem que você escolher."),
     DIVIDIR("Dividir", "Tira algumas páginas para um PDF novo, ou separa cada página num arquivo."),
-    ORGANIZAR("Organizar páginas", "Muda a ordem, gira ou exclui páginas."),
+    ORGANIZAR("Organizar páginas", "Muda a ordem, gira ou apaga páginas."),
     COMPRIMIR("Comprimir", "Deixa o PDF menor sem perder qualidade."),
     IMAGENS_PDF("Juntar fotos em PDF", "Junta fotos e imagens num PDF, uma por página."),
     OCR("Reconhecer texto", "Deixa buscar, marcar e copiar o texto de um PDF digitalizado ou de uma foto."),

@@ -22,7 +22,7 @@ Projeto independente, sem vínculo com a Samsung. One UI é marca da Samsung Ele
 - **Edição de PDF:** marca-texto sobre o texto, caneta, caixa de texto, apagar anotação, desfazer, assinatura desenhada
   ou importada de uma imagem (com o papel apagado), que se arrasta até o lugar, e formulários (texto, caixas, opções e
   listas). Salva por cima do original quando o app tem permissão de escrita, ou como cópia.
-- **Ferramentas:** juntar, dividir (extrair páginas ou separar todas), organizar páginas (arrastar, girar, excluir),
+- **Ferramentas:** juntar, dividir (extrair páginas ou separar todas), organizar páginas (arrastar, girar, apagar),
   comprimir sem perda, juntar fotos em PDF (inclusive HEIC), assinar e preencher formulários.
 - **Renomear em lote:** troca o nome de vários arquivos, ou de uma pasta inteira, com prefixo, sufixo, numeração, texto
   ou expressão regular, data e dados do próprio arquivo, e separa em subpastas. Mostra a prévia antes, nunca põe um

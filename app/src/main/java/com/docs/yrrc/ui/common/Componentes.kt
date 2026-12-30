@@ -408,7 +408,7 @@ fun BarraTopo(titulo: String, apoio: String?, estado: LazyListState, modifier: M
             Text(titulo, fontSize = FONTE_PEQUENA.sp, fontWeight = FontWeight.Normal, color = cs.onBackground,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             // Pesquisa: presa no canto de cima, à direita, sempre de vidro
-            if (aoBuscar != null) BotaoIcone(G.Search, aoBuscar, Modifier.vidro(CircleShape, opacidade = 0.5f), descricao = "Pesquisar")
+            if (aoBuscar != null) BotaoIcone(G.Search, aoBuscar, Modifier.vidro(CircleShape, opacidade = 0.5f), descricao = "Buscar")
         },
         modifier = modifier.fillMaxWidth().height(alturaTotalDp),
     ) { ms, c ->

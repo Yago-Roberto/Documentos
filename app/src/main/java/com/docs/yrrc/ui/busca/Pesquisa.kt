@@ -147,7 +147,7 @@ fun Pesquisa(vm: AppViewModel) {
                 verticalAlignment = Alignment.CenterVertically) {
                 BotaoIcone(G.Back, { vm.voltar() }, descricao = "Voltar")
                 Spacer(Modifier.width(4.dp))
-                Text("Pesquisar", fontSize = 19.sp, color = cs.onBackground)
+                Text("Buscar", fontSize = 19.sp, color = cs.onBackground)
             }
             LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(bottom = 110.dp)) {
                 item {
@@ -179,10 +179,10 @@ fun Pesquisa(vm: AppViewModel) {
 
                 if (!ativo) {
                     if (buscas.isEmpty()) item {
-                        Text("Nenhuma pesquisa recente", Modifier.fillMaxWidth().padding(top = 96.dp, start = 24.dp, end = 24.dp),
+                        Text("Nenhuma busca recente", Modifier.fillMaxWidth().padding(top = 96.dp, start = 24.dp, end = 24.dp),
                             fontSize = 18.sp, color = cs.onBackground, textAlign = TextAlign.Center)
                     } else {
-                        item { Subtitulo("Pesquisas recentes") }
+                        item { Subtitulo("Buscas recentes") }
                         items(buscas, key = { "b_$it" }) { b ->
                             Row(
                                 Modifier.fillMaxWidth().clickable { texto = b }.padding(start = 24.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
@@ -237,11 +237,11 @@ fun Pesquisa(vm: AppViewModel) {
                     .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                     .putExtra(RecognizerIntent.EXTRA_PROMPT, "O que você está procurando?")
                 runCatching { falar.launch(i) }.onFailure { vm.avisar("Este aparelho não tem reconhecimento de voz") }
-            }, descricao = "Pesquisar por voz")
+            }, descricao = "Buscar por voz")
             Box {
                 BotaoIcone(G.More, { menu = true })
                 Menu(menu, { menu = false }) {
-                    DropdownMenuItem({ Text("Limpar pesquisas recentes") }, { menu = false; vm.limparBuscas() }, enabled = buscas.isNotEmpty())
+                    DropdownMenuItem({ Text("Limpar buscas recentes") }, { menu = false; vm.limparBuscas() }, enabled = buscas.isNotEmpty())
                     DropdownMenuItem({ Text("Limpar filtros") }, { menu = false; tipos.clear(); periodo = null })
                 }
             }
