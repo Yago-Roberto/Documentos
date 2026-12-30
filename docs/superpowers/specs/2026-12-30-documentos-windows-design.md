@@ -22,26 +22,27 @@ app não repete o que eles fazem.
 - Abrir ou converter arquivos do Office (DOC, DOCX, XLS, XLSX, PPT, PPTX, RTF, OpenDocument). Gravar DOCX e XLSX continua.
 - DWG, DXF e outros desenhos que hoje passam pelo LibreOffice (ODG, VSD, PUB, CDR).
 - LibreOffice e LibreDWG, que não entram no instalador.
+- Mudar qualquer coisa no repositório do app Android.
 - Alterar o texto que já existe dentro de um PDF. O app do Android também não faz isso.
 - Atualização automática, loja da Microsoft e versões para Mac ou Linux.
 
 ## O que seria um fracasso
 
-- O app do Android mudar de comportamento ou perder função por causa da reorganização.
 - Perder ou estragar um arquivo original.
 - Enviar qualquer arquivo ou dado pela rede.
 - Ficar com cara de app de celular esticado.
 
 ## Caminhos considerados
 
-1. **Mesmo código, com telas próprias para PC (escolhido).** Kotlin com Compose Desktop no mesmo repositório. Aproveita o
-   conversor e as regras das ferramentas, e uma correção na parte comum vale para os dois apps. Exige reorganizar o
-   projeto Android sem mudar o que ele faz.
-2. **App novo em C# com WinUI.** Seria mais nativo, mas reescreve tudo e duplica cada correção.
-3. **App Android num emulador.** Menos mudanças no código, mas é pesado e se integra mal com os arquivos do PC.
+1. **Repositório próprio, com o código aproveitado do Android (escolhido).** Kotlin com Compose Desktop. O conversor, as
+   regras das ferramentas e o núcleo do OCR são copiados e adaptados. O app Android não é tocado. Em troca, uma correção
+   nessa parte precisa ser levada de um repositório para o outro.
+2. **Um repositório só, com um módulo comum.** Uma correção valeria para os dois apps, mas o projeto Android teria de ser
+   reorganizado antes, com risco de quebrar o que já funciona.
+3. **App novo em C# com WinUI.** Seria mais nativo, mas reescreve tudo.
+4. **App Android num emulador.** Menos mudanças no código, mas é pesado e se integra mal com os arquivos do PC.
 
-A proposta do caminho 1 foi feita na conversa. A resposta mudou o escopo do Office e do DWG e não fez objeção ao caminho;
-a aprovação deste documento confirma a escolha.
+A ideia do repositório separado veio de quem pediu o app.
 
 ## Como a pessoa usa
 
@@ -112,18 +113,18 @@ ODT, RTF e ODS saem da lista de destinos porque dependem do LibreOffice; o Word 
 ## Como é feito
 
 ### Partes do projeto
-- `nucleo/`: Kotlin para JVM, sem Android. Recebe `conv/`, as regras do renomear, a seleção, o núcleo do OCR e, no que
-  der, as operações de PDF.
-- `app/`: o app Android, que passa a usar o `nucleo`.
-- `desktop/`: o app Windows, em Compose Desktop, com telas próprias.
+Repositório novo, sem código do Android:
+- `nucleo/`: Kotlin para JVM, sem telas. Recebe cópias adaptadas de `conv/`, das regras do renomear, da seleção de texto,
+  do núcleo do OCR e das operações de PDF, com os testes de unidade que existem para elas.
+- `desktop/`: janela, abas, leitor, ferramentas e conversor em Compose Desktop, com telas próprias.
 
-As partes que dependem de imagem, arquivo ou cache do Android ficam atrás de interfaces pequenas no `nucleo`, com uma
-implementação para cada app. O código do scanner e dos widgets continua só no `app/`.
+O README anota de qual commit do Documentos o código foi copiado, para facilitar levar correções de um lado para o outro.
+A licença continua GPL-3.0-or-later.
 
 ### Motores
 - **PDF, livros, XPS e quadrinhos:** MuPDF 1.28.5, a versão usada no Android, compilado para Windows de 64 bits pelo projeto oficial
   `platform/win32/javaviewerlib.vcxproj`. As páginas são desenhadas em `Pixmap`, porque `AndroidDrawDevice` não existe no PC.
-- **OCR:** `com.microsoft.onnxruntime:onnxruntime` 1.32.0, com os modelos que `scripts/ocr.sh` já baixa.
+- **OCR:** `com.microsoft.onnxruntime:onnxruntime` 1.32.0, com os mesmos modelos do Android, baixados por um script com SHA-256 conferido.
 - **Texto, Markdown, HTML, CSV, JSON e legendas para PDF:** hoje passam por DOCX e LibreOffice. No PC, o `nucleo` grava HTML
   e o MuPDF o diagrama e grava o PDF. Tabela com mais de seis colunas usa a folha deitada. O resultado não será idêntico
   ao do Android.
@@ -143,16 +144,15 @@ implementação para cada app. O código do scanner e dos widgets continua só n
 
 1. **Prova dos motores no Windows.** Abrir, desenhar, anotar e salvar um PDF pelo MuPDF; reconhecer uma página com o OCR;
    gerar um PDF a partir de HTML com tabela; abrir uma foto HEIC. Se o MuPDF falhar, o trabalho para e o desenho é revisto.
-2. **Separar o `nucleo`.** O Android continua igual, com os testes atuais passando.
+2. **Montar o `nucleo`.** Copiar e adaptar o código aproveitado, com os testes dele passando.
 3. **Leitor e editor.**
 4. **Ferramentas e conversor.**
 5. **Instalador.**
 
 ## Como saber que está certo
 
-- Os testes de unidade do Android continuam passando, e os do conversor passam a rodar também no `nucleo`.
-- O GitHub Actions ganha uma tarefa em Windows que compila o MuPDF, roda os testes do desktop e gera o instalador. A tarefa
-  atual do Android, com os testes no emulador, continua.
+- Os testes copiados do conversor, do renomear e da seleção passam no `nucleo`.
+- O GitHub Actions compila o MuPDF em Windows, roda os testes e gera o instalador.
 - Testes novos para: gravação segura, arquivo bloqueado por outro programa, nomes repetidos, tarja sem texto recuperável,
   senha e cada linha da tabela do conversor.
 - Quem usa instala no próprio PC e confere leitura, anotação, impressão e uma conversão para Word.
