@@ -143,9 +143,13 @@ jobs:
           emulator-boot-timeout: 900
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          # O aviso "Pixel Launcher isn't responding" do emulador cobria a tela e derrubava os testes
+          # O aviso "Pixel Launcher isn't responding" do emulador cobria a tela e derrubava os testes.
+          # O Android só relê a opção quando a configuração muda, por isso a troca de tema; o force-stop fecha um aviso já aberto
           script: |
             adb shell settings put global hide_error_dialogs 1
+            adb shell cmd uimode night yes; sleep 3; adb shell cmd uimode night no; sleep 3
+            adb shell am force-stop com.google.android.apps.nexuslauncher; sleep 5
+            adb shell dumpsys window windows | grep -i "not responding" && echo "::warning title=Emulador::ainda há um aviso na tela" || true
             ./gradlew :app:connectedDebugAndroidTest --console=plain -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true 2>&1 | tee aparelho.log
             mkdir -p prints && adb pull /sdcard/Android/data/com.docs.yrrc.debug/files/prints prints || true
             adb logcat -d -v brief > prints/logcat-completo.txt || true
