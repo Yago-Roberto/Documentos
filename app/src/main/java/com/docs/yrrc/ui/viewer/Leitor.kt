@@ -756,7 +756,8 @@ private fun BarraSelecao(podeMarcar: Boolean, marcada: Boolean, aoCopiar: () -> 
             add(Triple(G.Share, "Compartilhar", aoEnviar))
         }
         itens.forEach { (g, r, acao) ->
-            ItemPilula(g, r, false, cs.onBackground, Modifier.width(66.dp), Modifier.clickable(role = Role.Button, onClick = acao))
+            // "Compartilhar" é o nome mais largo: os outros cedem espaço para ele caber inteiro
+            ItemPilula(g, r, false, cs.onBackground, Modifier.width(if (g == G.Share) 80.dp else 62.dp), Modifier.clickable(role = Role.Button, onClick = acao))
         }
     }
 }
