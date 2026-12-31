@@ -10,7 +10,7 @@ import com.docs.yrrc.ui.common.G
 /** O que cabe no widget de ferramentas rápidas. O nome de cada um fica guardado, então não mude. */
 enum class Atalho(val rotulo: String, @param:DrawableRes val desenho: Int, val g: G, val ferramenta: Ferramenta? = null) {
     ESCANEAR("Escanear", R.drawable.widget_ic_escanear, G.Camera),
-    BUSCAR("Buscar", R.drawable.widget_ic_buscar, G.Search),
+    BUSCAR("Pesquisar", R.drawable.widget_ic_buscar, G.Search),
     JUNTAR("Juntar", R.drawable.widget_ic_juntar, G.Merge, Ferramenta.JUNTAR),
     CONVERTER("Converter", R.drawable.widget_ic_converter, G.Convert),
     ASSINAR("Assinar", R.drawable.widget_ic_assinar, G.Sign, Ferramenta.ASSINAR),

@@ -128,7 +128,7 @@ fun TelaSalvar(vm: AppViewModel) {
             RotuloSecao("Opções do PDF")
             Cartao {
                 Column(Modifier.padding(vertical = 6.dp)) {
-                    LinhaChave("Texto pesquisável", "Permite buscar e copiar o texto. Demora um pouco mais.", pesquisavel) { pesquisavel = it }
+                    LinhaChave("Texto pesquisável", "Permite pesquisar e copiar o texto. Demora um pouco mais.", pesquisavel) { pesquisavel = it }
                     Divisoria(12.dp)
                     LinhaChave("Folha A4", "Todas as páginas no tamanho A4. Desligado, cada página fica no formato da folha.", a4) { a4 = it }
                 }

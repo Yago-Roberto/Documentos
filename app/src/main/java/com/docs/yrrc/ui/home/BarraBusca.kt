@@ -29,7 +29,7 @@ import com.docs.yrrc.ui.common.vidro
 
 /** Campo de busca do leitor, no alto da tela. */
 @Composable
-fun BarraBusca(texto: String, mudar: (String) -> Unit, fechar: () -> Unit, dica: String = "Buscar nos recentes") {
+fun BarraBusca(texto: String, mudar: (String) -> Unit, fechar: () -> Unit, dica: String = "Pesquisar nos recentes") {
     val cs = MaterialTheme.colorScheme
     val foco = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { foco.requestFocus() } }

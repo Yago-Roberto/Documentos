@@ -1,0 +1,45 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later. Frente do ícone do app; exportada no Chromium em 432 px, com fundo transparente, para drawable-nodpi/ic_launcher_foreground.webp -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+<defs>
+<filter id="q" x="-30%" y="-30%" width="160%" height="170%" color-interpolation-filters="sRGB">
+<feDropShadow dx="0" dy="1.2" stdDeviation="1.8" flood-color="#000" flood-opacity="0.45"/>
+</filter>
+<filter id="i" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+<feOffset in="SourceAlpha" dy="-1.0" result="o"/>
+<feGaussianBlur in="o" stdDeviation="1.5" result="b"/>
+<feComposite in="SourceAlpha" in2="b" operator="out" result="c"/>
+<feFlood flood-color="#8d93a3" flood-opacity="0.75"/>
+<feComposite in2="c" operator="in"/>
+</filter>
+<filter id="j" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+<feOffset in="SourceAlpha" dy="-0.8" result="o"/>
+<feGaussianBlur in="o" stdDeviation="1.4" result="b"/>
+<feComposite in="SourceAlpha" in2="b" operator="out" result="c"/>
+<feFlood flood-color="#1c1c20" flood-opacity="0.5"/>
+<feComposite in2="c" operator="in"/>
+</filter>
+<mask id="a">
+<rect width="108" height="108" fill="#fff"/>
+<path d="M40.39,35.74C40.39,33.80 41.66,32.72 43.48,33.02L53,34.8L53,73.6L43.48,75.53C41.66,75.77 40.39,74.68 40.39,72.75z" fill="#000"/>
+</mask>
+<mask id="b">
+<rect width="108" height="108" fill="#fff"/>
+<path d="M49.22,33.56C49.22,31.45 50.73,30.30 52.79,30.72L66.2,33.55L66.58,39.12C66.7,41.42 67.79,42.75 70.21,43.12L74.5,44.05V70.45C74.50,72.14 73.71,73.11 72.14,73.47L52.79,77.46C50.73,77.82 49.22,76.62 49.22,74.56z" fill="#000"/>
+</mask>
+</defs>
+<g transform="translate(54 54) scale(1.04) translate(-54 -54)">
+<g mask="url(#a)">
+<path d="M33.56,38.70C33.56,36.89 34.71,35.92 36.34,36.16L44,37.5L44,71L36.34,72.32C34.71,72.56 33.56,71.54 33.56,69.84z" fill="#fff" fill-opacity=".46"/>
+<path d="M33.56,38.70C33.56,36.89 34.71,35.92 36.34,36.16L44,37.5L44,71L36.34,72.32C34.71,72.56 33.56,71.54 33.56,69.84z" filter="url(#j)"/>
+</g>
+<g mask="url(#b)">
+<path d="M40.39,35.74C40.39,33.80 41.66,32.72 43.48,33.02L53,34.8L53,73.6L43.48,75.53C41.66,75.77 40.39,74.68 40.39,72.75z" fill="#fff" fill-opacity=".70"/>
+<path d="M40.39,35.74C40.39,33.80 41.66,32.72 43.48,33.02L53,34.8L53,73.6L43.48,75.53C41.66,75.77 40.39,74.68 40.39,72.75z" filter="url(#j)"/>
+</g>
+<g filter="url(#q)">
+<path d="M49.22,33.56C49.22,31.45 50.73,30.30 52.79,30.72L66.2,33.55L66.58,39.12C66.7,41.42 67.79,42.75 70.21,43.12L74.5,44.05V70.45C74.50,72.14 73.71,73.11 72.14,73.47L52.79,77.46C50.73,77.82 49.22,76.62 49.22,74.56z" fill="#fff"/>
+</g>
+<path d="M49.22,33.56C49.22,31.45 50.73,30.30 52.79,30.72L66.2,33.55L66.58,39.12C66.7,41.42 67.79,42.75 70.21,43.12L74.5,44.05V70.45C74.50,72.14 73.71,73.11 72.14,73.47L52.79,77.46C50.73,77.82 49.22,76.62 49.22,74.56z" filter="url(#i)"/>
+<path d="M66.2,33.55L73.7,42.6Q74.5,43.6 74.5,44.05L70.21,43.12C67.79,42.75 66.7,41.42 66.58,39.12z" fill="#fff" fill-opacity=".55"/>
+</g>
+</svg>

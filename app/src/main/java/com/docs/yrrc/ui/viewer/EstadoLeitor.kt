@@ -34,7 +34,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-enum class Ferr(val rotulo: String) { MARCAR("Marcar"), CANETA("Caneta"), TEXTO("Texto"), ASSINAR("Assinar"), APAGAR("Apagar"), TARJAR("Tarjar") }
+enum class Ferr(val rotulo: String) { MARCAR("Marcar"), CANETA("Caneta"), TEXTO("Texto"), ASSINAR("Assinar"), APAGAR("Excluir"), TARJAR("Tarjar") }
 
 data class CorAnot(val nome: String, val cor: Color) {
     val rgb get() = floatArrayOf(cor.red, cor.green, cor.blue)
@@ -348,7 +348,7 @@ class EstadoLeitor(private val ctx: Context, val uri: Uri, val nome: String, pri
         val p = pt(pagina, px, escala)
         escopo.launch {
             val i = d.anotacaoEm(pagina, p.x, p.y)
-            if (i < 0) { if (confirmado) aviso("Toque numa anotação para apagar."); return@launch }
+            if (i < 0) { if (confirmado) aviso("Toque numa anotação para excluir."); return@launch }
             if (confirmado) { d.apagarAnotacao(pagina, i); mudou(pagina) } else aoAchar(i)
         }
     }

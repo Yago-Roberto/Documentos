@@ -6,13 +6,17 @@ import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,12 +36,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
@@ -56,7 +63,11 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
@@ -83,8 +94,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentWidth
 
 /**
  * Margem dos dois lados do conteúdo em telas largas: 5% a partir de 600dp e 12,5% a partir de
@@ -221,25 +230,26 @@ fun Bolinha(fundo: Color, frente: Color, tamanho: Dp = 44.dp, glyph: G? = null, 
 /** Botão redondo só com ícone. Segurar mostra o nome dele, como o guia da One UI pede. */
 @Composable
 fun BotaoIcone(g: G, aoTocar: () -> Unit, modifier: Modifier = Modifier, tint: Color = MaterialTheme.colorScheme.onBackground,
-               fundo: Color = Color.Transparent, tamanho: Dp = 48.dp, descricao: String? = null) {
+               fundo: Color = Color.Transparent, tamanho: Dp = 44.dp, descricao: String? = null) {
     val nome = descricao ?: descricaoPadrao(g)
+    val toque = remember { MutableInteractionSource() }
     val ctx = LocalContext.current
     val haptico = LocalHapticFeedback.current
     Box(
-        modifier.size(tamanho).clip(CircleShape).background(fundo)
-            .combinedClickable(role = Role.Button, onClick = aoTocar, onLongClick = {
+        modifier.cede(toque).size(tamanho).clip(CircleShape).background(fundo)
+            .combinedClickable(toque, LocalIndication.current, role = Role.Button, onClick = aoTocar, onLongClick = {
                 haptico.performHapticFeedback(HapticFeedbackType.LongPress)
                 Toast.makeText(ctx, nome, Toast.LENGTH_SHORT).show()
             })
             .semantics { contentDescription = nome },
         contentAlignment = Alignment.Center,
-    ) { Glyph(g, tint, size = 24.dp) }
+    ) { GlyphVivo(g, tint) }
 }
 
 /** Nome falado pelo leitor de tela quando o botão não traz um próprio. */
 fun descricaoPadrao(g: G): String = when (g) {
-    G.Search -> "Buscar"; G.More -> "Mais opções"; G.Plus -> "Abrir arquivo"; G.Back, G.ArrowLeft -> "Voltar"
-    G.Close -> "Fechar"; G.Check -> "Concluir"; G.Undo -> "Desfazer"; G.Trash -> "Apagar"; G.Share -> "Enviar"
+    G.Search -> "Pesquisar"; G.More -> "Mais opções"; G.Plus -> "Abrir arquivo"; G.Back, G.ArrowLeft -> "Voltar"
+    G.Close -> "Fechar"; G.Check -> "Concluir"; G.Undo -> "Desfazer"; G.Trash -> "Excluir"; G.Share -> "Compartilhar"
     G.Pen -> "Caneta"; G.Mark -> "Marcar texto"; G.Text -> "Texto"; G.Sign -> "Assinar"; G.Pages -> "Páginas"
     G.Rotate -> "Girar"; G.Save -> "Salvar"; G.List -> "Sumário"; G.Moon -> "Modo noturno"; G.Info -> "Informações"
     G.Mic -> "Falar"; G.Remove -> "Tirar"
@@ -251,13 +261,15 @@ fun descricaoPadrao(g: G): String = when (g) {
 @Composable
 fun Pilula(t: String, selecionada: Boolean, aoTocar: () -> Unit) {
     val cs = MaterialTheme.colorScheme
+    val fundo by animateColorAsState(if (selecionada) cs.onBackground else cs.surfaceContainerHigh, label = "pilula")
+    val frente by animateColorAsState(if (selecionada) cs.background else cs.onBackground, label = "texto")
     Box(
         Modifier.height(36.dp).clip(RoundedCornerShape(18.dp))
-            .background(if (selecionada) cs.onBackground else cs.surfaceContainerHigh)
-            .clickable(onClick = aoTocar).padding(horizontal = 16.dp),
+            .background(fundo)
+            .selectable(selecionada, role = Role.Tab, onClick = aoTocar).padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(t, color = if (selecionada) cs.background else cs.onBackground, fontWeight = FontWeight.Normal, fontSize = 15.sp)
+        Text(t, color = frente, fontWeight = FontWeight.Normal, fontSize = 15.sp)
     }
 }
 
@@ -268,30 +280,35 @@ data class ItemBarra(val g: G, val rotulo: String)
 fun BarraPilula(itens: List<ItemBarra>, selecionado: Int, aoTocar: (Int) -> Unit, modifier: Modifier = Modifier,
                 largItem: Dp = 96.dp) {
     val cs = MaterialTheme.colorScheme
+    // O destaque é um só e desliza de um item para o outro
+    val x by animateDpAsState((largItem + 2.dp) * selecionado, spring(0.8f, Spring.StiffnessMediumLow), label = "destaque")
     Row(
-        modifier.vidro(RoundedCornerShape(33.dp)).padding(7.dp),
+        modifier.vidro(RoundedCornerShape(33.dp)).padding(7.dp).drawBehind {
+            drawRoundRect(cs.onBackground.copy(alpha = 0.08f), Offset(x.toPx(), 0f), Size(largItem.toPx(), size.height), CornerRadius(size.height / 2))
+        },
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         itens.forEachIndexed { i, it ->
             val sel = i == selecionado
             ItemPilula(it.g, it.rotulo, sel, if (sel) cs.onBackground else cs.onSurfaceVariant,
-                Modifier.width(largItem), Modifier.selectable(sel, role = Role.Tab) { aoTocar(i) })
+                Modifier.width(largItem), Modifier.selectable(sel, role = Role.Tab) { aoTocar(i) }, destaque = false)
         }
     }
 }
 
 /** Ícone com rótulo das barras em pílula. Selecionado, ganha o destaque leve. */
 @Composable
-fun ItemPilula(g: G, rotulo: String, sel: Boolean, cor: Color, modifier: Modifier, toque: Modifier) {
+fun ItemPilula(g: G, rotulo: String, sel: Boolean, cor: Color, modifier: Modifier, toque: Modifier, destaque: Boolean = sel) {
     Column(
         modifier.height(52.dp).clip(RoundedCornerShape(26.dp))
-            .background(if (sel) MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f) else Color.Transparent).then(toque),
+            .background(if (destaque) MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f) else Color.Transparent).then(toque),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
-        Glyph(g, cor, size = 24.dp)
+        GlyphVivo(g, cor)
         Spacer(Modifier.height(3.dp))
-        Text(rotulo, color = cor, fontSize = 11.5.sp, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Medium,
-            maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // Fontes mais largas ou aumentadas no sistema: a letra diminui antes de o nome ser cortado
+        Text(rotulo, color = cor, autoSize = TextAutoSize.StepBased(8.sp, 11.5.sp, 0.5.sp), fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Medium,
+            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -408,7 +425,7 @@ fun BarraTopo(titulo: String, apoio: String?, estado: LazyListState, modifier: M
             Text(titulo, fontSize = FONTE_PEQUENA.sp, fontWeight = FontWeight.Normal, color = cs.onBackground,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             // Pesquisa: presa no canto de cima, à direita, sempre de vidro
-            if (aoBuscar != null) BotaoIcone(G.Search, aoBuscar, Modifier.vidro(CircleShape, opacidade = 0.5f), descricao = "Buscar")
+            if (aoBuscar != null) BotaoIcone(G.Search, aoBuscar, Modifier.vidro(CircleShape, opacidade = 0.5f), descricao = "Pesquisar")
         },
         modifier = modifier.fillMaxWidth().height(alturaTotalDp),
     ) { ms, c ->

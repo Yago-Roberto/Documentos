@@ -12,17 +12,17 @@ Projeto independente, sem vínculo com a Samsung. One UI é marca da Samsung Ele
 
 ## O que faz
 
-- **Início:** recentes agrupados por data, categorias, filtros e busca. Abre arquivos pelo seletor do sistema, pelo
+- **Início:** recentes agrupados por data, categorias, filtros e pesquisa. Abre arquivos pelo seletor do sistema, pelo
   "Abrir com" e pelo "Compartilhar" de outros apps.
-- **Leitor:** rolagem contínua, zoom com pinça e toque duplo, busca sem diferenciar maiúsculas nem acentos, sumário,
+- **Leitor:** rolagem contínua, zoom com pinça e toque duplo, pesquisa sem diferenciar maiúsculas nem acentos, sumário,
   ir para página, modo noturno, senha de PDF protegido. Segurar uma palavra seleciona o texto, para copiar, marcar,
-  buscar ou enviar; a cópia sai em parágrafos, sem as quebras de linha da folha.
+  pesquisar ou compartilhar; a cópia sai em parágrafos, sem as quebras de linha da folha.
 - **Formatos:** PDF, EPUB, MOBI, FB2, XPS, CBZ, imagens, texto, Markdown, CSV e código; Word, Excel, PowerPoint e
   OpenDocument com o motor do LibreOffice; desenhos DWG e DXF com a LibreDWG.
-- **Edição de PDF:** marca-texto sobre o texto, caneta, caixa de texto, apagar anotação, desfazer, assinatura desenhada
+- **Edição de PDF:** marca-texto sobre o texto, caneta, caixa de texto, excluir anotação, desfazer, assinatura desenhada
   ou importada de uma imagem (com o papel apagado), que se arrasta até o lugar, e formulários (texto, caixas, opções e
   listas). Salva por cima do original quando o app tem permissão de escrita, ou como cópia.
-- **Ferramentas:** juntar, dividir (extrair páginas ou separar todas), organizar páginas (arrastar, girar, apagar),
+- **Ferramentas:** juntar, dividir (extrair páginas ou separar todas), organizar páginas (arrastar, girar, excluir),
   comprimir sem perda, juntar fotos em PDF (inclusive HEIC), assinar e preencher formulários.
 - **Renomear em lote:** troca o nome de vários arquivos, ou de uma pasta inteira, com prefixo, sufixo, numeração, texto
   ou expressão regular, data e dados do próprio arquivo, e separa em subpastas. Mostra a prévia antes, nunca põe um
@@ -66,7 +66,7 @@ O botão da câmera em Recentes, **Escanear** em Ferramentas ou o atalho de segu
 - **Captura:** contorno da folha ao vivo e foto automática quando ela está parada, ou pelo botão. Flash automático ou
   luz contínua. A foto sai na resolução cheia da câmera, não do vídeo. Também aceita fotos da galeria.
 - **Ajuste automático:** recorta, endireita e corrige a perspectiva. Os cantos podem ser arrastados com uma lupa.
-- **Páginas:** adicionar, ordenar arrastando, girar, refazer e apagar. A digitalização fica guardada até ser salva.
+- **Páginas:** adicionar, ordenar arrastando, girar, refazer e excluir. A digitalização fica guardada até ser salva.
 - **Filtros:** Automático (tira a sombra e clareia o papel), Original, Cinza e Preto e branco, com brilho e contraste.
 - **Saída:** PDF, com texto pesquisável se quiser, ou JPEG. Salva ou compartilha.
 
@@ -80,7 +80,7 @@ O detector da folha e os filtros são Kotlin puro, em `scan/`, e têm testes que
 - **Ferramentas rápidas** (2x1 a 4x2): até oito atalhos, com as ferramentas e a ordem que você escolher.
 
 Cores e opacidade se mudam segurando o widget e tocando em configurar. Na One UI 7 ou mais nova, o fundo fica desfocado.
-Os ícones da interface e dos widgets saem de `scripts/icones.py`.
+Os ícones da interface e dos widgets saem de `scripts/icones.py`; `scripts/icone_frente.svg` é o desenho do ícone do app.
 
 ## Privacidade
 
@@ -91,7 +91,7 @@ antes de a biblioteca carregar. `PermissoesTest` confere isso.
 ## Reconhecimento de texto (OCR)
 
 Fotos e páginas digitalizadas viram texto no conversor, e a ferramenta **Reconhecer texto** (também no menu do leitor)
-põe o texto invisível sobre a digitalização, para buscar, marcar e copiar. Usa os modelos PP-OCRv6 no ONNX Runtime, sem
+põe o texto invisível sobre a digitalização, para pesquisar, marcar e copiar. Usa os modelos PP-OCRv6 no ONNX Runtime, sem
 internet, e endireita folhas tortas, deitadas ou de ponta-cabeça. `scripts/ocr.sh` baixa os modelos antes de compilar.
 
 ## Estrutura

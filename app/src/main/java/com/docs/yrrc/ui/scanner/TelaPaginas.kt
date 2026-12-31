@@ -134,7 +134,7 @@ fun TelaPaginas(vm: AppViewModel, tela: Tela.ScanPaginas) {
                 Acao(G.Magic, "Filtro", p != null) { filtros = true },
                 Acao(G.Rotate, "Girar", p != null) { p?.let { x -> e.mudar(x.id) { it.copy(giro = (it.giro + 1) % 4) } } },
                 Acao(G.Camera, "Refazer", p != null) { p?.let { vm.ir(Tela.Scanner(it.id)) } },
-                Acao(G.Trash, "Apagar", p != null) { p?.let { val desfazer = e.apagar(it.id); vm.avisar("Página apagada", "Desfazer", desfazer) } },
+                Acao(G.Trash, "Excluir", p != null) { p?.let { val desfazer = e.apagar(it.id); vm.avisar("Página excluída", "Desfazer", desfazer) } },
             ), Modifier.padding(bottom = 10.dp))
         }
     }

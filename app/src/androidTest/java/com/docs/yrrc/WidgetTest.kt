@@ -221,7 +221,7 @@ class WidgetTest {
         espera("grade na tela inicial") { visiveis(R.id.arquivos).firstOrNull() is GridView }
         main { palco.removeAllViews() }
         poe(WidgetAtalhos::class.java)
-        val a = configurar("ferramentas") { toca("Tirar Escanear"); toca("Descer Buscar") }
+        val a = configurar("ferramentas") { toca("Tirar Escanear"); toca("Descer Pesquisar") }
         assertEquals(Atalho.PADRAO.drop(1).toMutableList().apply { add(1, removeAt(0)) }, a.atalhos)
         main { palco.removeAllViews() }
         poe(WidgetScanner::class.java)

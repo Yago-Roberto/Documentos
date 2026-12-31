@@ -363,12 +363,12 @@ fun Leitor(vm: AppViewModel, tela: Tela.Leitor) {
         AnimatedVisibility(cromo || buscando, enter = fadeIn() + slideInVertically { -it }, exit = fadeOut() + slideOutVertically { -it }) {
             if (buscando) {
                 Column(Modifier.sombraDoTopo(0.78f, 0.96f).padding(bottom = 22.dp)) {
-                    BarraBusca(e.busca, { e.buscar(it) }, { buscando = false; e.limparBusca() }, dica = "Buscar no documento")
+                    BarraBusca(e.busca, { e.buscar(it) }, { buscando = false; e.limparBusca() }, dica = "Pesquisar no documento")
                     Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                         val n = e.acertos.size
                         Text(
                             when {
-                                e.buscandoProgresso != null -> "Buscando…"
+                                e.buscandoProgresso != null -> "Pesquisando…"
                                 e.busca.isBlank() -> ""
                                 n == 0 -> "Nada encontrado"
                                 else -> "${e.acertoAtual + 1} de $n  ·  página ${e.acertos[e.acertoAtual].pagina + 1}"
@@ -546,8 +546,8 @@ fun Leitor(vm: AppViewModel, tela: Tela.Leitor) {
     apagarPerg?.let { (pag, ind, _) ->
         Dialogo(
             onDismissRequest = { apagarPerg = null },
-            title = { Text("Apagar esta anotação?") },
-            confirmButton = { TextButton({ e.apagarIndice(pag, ind); apagarPerg = null }) { Text("Apagar") } },
+            title = { Text("Excluir esta anotação?") },
+            confirmButton = { TextButton({ e.apagarIndice(pag, ind); apagarPerg = null }) { Text("Excluir") } },
             dismissButton = { TextButton({ apagarPerg = null }) { Text("Cancelar") } },
         )
     }
@@ -734,7 +734,7 @@ private fun BarraSimples(aoPdf: () -> Unit, aoSumario: (() -> Unit)?, aoConverte
             add(Triple(G.ToPdf, "Em PDF", aoPdf))
             if (aoSumario != null) add(Triple(G.List, "Sumário", aoSumario))
             if (aoConverter != null) add(Triple(G.Convert, "Converter", aoConverter))
-            add(Triple(G.Share, "Enviar", aoEnviar))
+            add(Triple(G.Share, "Compartilhar", aoEnviar))
         }
         itens.forEach { (g, r, acao) ->
             ItemPilula(g, r, false, cs.onBackground, Modifier.width(78.dp), Modifier.clickable(role = Role.Button, onClick = acao))
@@ -752,8 +752,8 @@ private fun BarraSelecao(podeMarcar: Boolean, marcada: Boolean, aoCopiar: () -> 
             add(Triple(G.Copy, "Copiar", aoCopiar))
             if (podeMarcar) add(if (marcada) Triple(G.Trash, "Desmarcar", aoMarcar) else Triple(G.Mark, "Marcar", aoMarcar))
             add(Triple(G.SelectAll, "Tudo", aoTudo))
-            add(Triple(G.Search, "Buscar", aoBuscar))
-            add(Triple(G.Share, "Enviar", aoEnviar))
+            add(Triple(G.Search, "Pesquisar", aoBuscar))
+            add(Triple(G.Share, "Compartilhar", aoEnviar))
         }
         itens.forEach { (g, r, acao) ->
             ItemPilula(g, r, false, cs.onBackground, Modifier.width(66.dp), Modifier.clickable(role = Role.Button, onClick = acao))
@@ -770,7 +770,7 @@ private fun OpcoesFerramenta(e: EstadoLeitor, f: Ferr, aoNovaAssinatura: () -> U
     ) {
         val aviso = when {
             f == Ferr.TARJAR -> "Arraste sobre o que quer apagar"
-            f == Ferr.APAGAR -> "Toque numa anotação para apagar"
+            f == Ferr.APAGAR -> "Toque numa anotação para excluir"
             f == Ferr.ASSINAR && e.assinaturaImagem != null -> if (e.posta == null) "Toque onde ela deve ficar" else "Arraste para ajustar"
             else -> null
         }
@@ -795,7 +795,7 @@ private fun OpcoesFerramenta(e: EstadoLeitor, f: Ferr, aoNovaAssinatura: () -> U
             BotaoIcone(G.Check, { e.fixarAssinatura() }, tamanho = 38.dp, tint = cs.primary, descricao = "Colocar a assinatura")
             return@Row
         }
-        if (f != Ferr.APAGAR && f != Ferr.TARJAR) BotaoIcone(G.Trash, { e.ferramenta = Ferr.APAGAR }, tamanho = 38.dp)
+        if (f != Ferr.APAGAR && f != Ferr.TARJAR) BotaoIcone(G.Trash, { e.ferramenta = Ferr.APAGAR }, tamanho = 38.dp, descricao = "Excluir anotação")
         BotaoIcone(G.Undo, { e.desfazer() }, tamanho = 38.dp, tint = if (e.podeDesfazer) cs.onBackground else cs.outline)
         BotaoIcone(G.Check, { e.ferramenta = null }, tamanho = 38.dp, tint = cs.primary)
     }
