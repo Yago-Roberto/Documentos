@@ -65,13 +65,14 @@ internal object Tarja {
         if (depois.length != antes.length) fluxo.writeStream(Buffer().apply { writeBytes(depois.toByteArray(Charsets.ISO_8859_1)) })
     }
 
+    /** O iterador de um dicionário do MuPDF devolve as chaves. */
+    private fun valores(o: PDFObject): List<PDFObject> = if (o.isDictionary) o.map { o.get(it) } else emptyList()
+
     /** Desenhos reaproveitados e propriedades de texto que a página usa. */
     private fun recursos(r: PDFObject, nivel: Int) {
         if (!r.isDictionary || nivel > 8) return
-        val props = r.get("Properties")
-        if (props.isDictionary) for (v in props) if (v.isDictionary) chavesAlternativas.forEach { v.delete(it) }
-        val xs = r.get("XObject")
-        if (xs.isDictionary) for (x in xs) if (x.isStream && x.get("Subtype").asName() == "Form") {
+        for (v in valores(r.get("Properties"))) if (v.isDictionary) chavesAlternativas.forEach { v.delete(it) }
+        for (x in valores(r.get("XObject"))) if (x.isStream && x.get("Subtype").asName() == "Form") {
             limpar(x); x.delete("PieceInfo"); x.delete("Metadata")
             recursos(x.get("Resources"), nivel + 1)
         }
