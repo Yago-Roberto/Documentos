@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
-import android.os.Bundle
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.compose.setContent
 import androidx.core.content.FileProvider
@@ -79,8 +78,11 @@ class VidroTest {
     /** Toca no botão ou no item com este nome, na janela que estiver na frente. */
     private fun tocar(t: String) {
         repeat(80) {
-            var n = achar(inst.uiAutomation.rootInActiveWindow, t)
+            val nome = achar(inst.uiAutomation.rootInActiveWindow, t)
+            // Quem recebe o toque pode ser o que está em volta do nome ou o que está dentro dele
+            var n = nome
             while (n != null && !n.isClickable) n = n.parent
+            if (n == null && nome != null) n = (0 until nome.childCount).mapNotNull { nome.getChild(it) }.firstOrNull { it.isClickable }
             if (n != null && n.performAction(AccessibilityNodeInfo.ACTION_CLICK)) { Thread.sleep(900); return }
             Thread.sleep(500)
         }
@@ -129,9 +131,8 @@ class VidroTest {
         ActivityScenario.launch<MainActivity>(Intent(ctx, MainActivity::class.java)).use { cena ->
             cena.onActivity { x -> x.vm.pilha.retainAll(listOf(Tela.Inicio)); x.vm.abrir(a, modo = ModoLeitor.MEDIR, registrar = false) }
             print("funcoes_medir_escala", "Usar")
-            esperar("Escala, um para")
-            val campo = achar(inst.uiAutomation.rootInActiveWindow, "Escala, um para") ?: throw AssertionError("Sem o campo da escala")
-            campo.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "100") })
+            // O campo já abre com o cursor nele
+            shell("input text 100")
             esperar("100"); tocar("Usar"); tocar("Área")
             val m = ctx.resources.displayMetrics
             for ((x, y) in listOf(0.2f to 0.35f, 0.7f to 0.35f, 0.7f to 0.5f, 0.2f to 0.5f)) shell("input tap ${(m.widthPixels * x).toInt()} ${(m.heightPixels * y).toInt()}")
