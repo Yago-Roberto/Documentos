@@ -15,8 +15,8 @@ android {
         applicationId = "com.docs.yrrc"
         minSdk = 35
         targetSdk = 37
-        versionCode = 17
-        versionName = "1.0.0"
+        versionCode = 18
+        versionName = "1.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
