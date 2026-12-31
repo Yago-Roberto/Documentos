@@ -57,6 +57,23 @@ class LibreOfficeTest {
         assertTrue(pdf.length() > 500)
     }
 
+    private fun processoDoMotor(): Int? =
+        (ctx.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager)
+            .runningAppProcesses.orEmpty().firstOrNull { it.processName.endsWith(":libreoffice") }?.pid
+
+    /** O motor roda em outro processo e, se esse processo cair, a conversão seguinte funciona. */
+    @Test fun quedaDoMotorNaoFechaOApp() = runBlocking {
+        val docx = Amostras.docx(File(pasta, "Queda.docx"))
+        LibreOffice.converter(ctx, docx, File(pasta, "antes.pdf"))
+        val pid = processoDoMotor()
+        assertTrue("o motor não está em outro processo", pid != null && pid != android.os.Process.myPid())
+        android.os.Process.killProcess(pid!!)
+        val depois = File(pasta, "depois.pdf")
+        assertEquals(Familia.TEXTO, LibreOffice.converter(ctx, docx, depois))
+        assertTrue(textoDoPdf(depois).contains("Memorial descritivo"))
+        assertTrue("o motor não voltou", processoDoMotor().let { it != null && it != pid })
+    }
+
     /** DWG de exemplo da LibreDWG: vira DXF e depois PDF pelo LibreOffice. */
     @Test fun dwgParaDxfEPdf() = runBlocking {
         val teste = InstrumentationRegistry.getInstrumentation().context

@@ -108,6 +108,12 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|touchscreen|uiMode|density|fontScale"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- O LibreOffice roda em outro processo: se ele cair, o app continua aberto -->
+        <service
+            android:name=".doc.MotorLibreOffice"
+            android:exported="false"
+            android:process=":libreoffice" />
+
         <!-- Widgets, a tela de aparência deles e o seletor que o + do widget de fixados abre -->
         <receiver android:name=".widget.WidgetFixados" android:exported="true" android:label="@string/widget_fixados">
             <intent-filter>
