@@ -102,18 +102,29 @@ fun TelaFerramenta(vm: AppViewModel, tela: Tela.Ferr) {
         Ferramenta.IMAGENS_PDF -> ImagensPdf(vm)
         Ferramenta.OCR -> ReconhecerTexto(vm)
         Ferramenta.SENHA -> Senha(vm)
+        Ferramenta.LIMPAR -> LimparDados(vm, tela.escolhido())
+        Ferramenta.MARCA -> PorMarca(vm, tela.escolhido())
+        Ferramenta.CABECALHO -> PorCabecalho(vm, tela.escolhido())
         Ferramenta.RENOMEAR -> com.docs.yrrc.ui.renomear.TelaRenomear(vm)
-        Ferramenta.ASSINAR, Ferramenta.FORMULARIO, Ferramenta.TARJAR -> AbrirNoLeitor(vm, tela.f)
+        Ferramenta.COMPARAR -> CompararVersoes(vm)
+        Ferramenta.ASSINAR, Ferramenta.FORMULARIO, Ferramenta.TARJAR, Ferramenta.MEDIR -> AbrirNoLeitor(vm, tela.f)
     }
 }
 
-/** A explicação do motor quando ela foi escrita para a pessoa; senão, a frase geral. */
-private fun motivo(t: Throwable, geral: String) = if (t is IllegalStateException) t.message ?: geral else geral
+/** O arquivo que já veio com o pedido, sem precisar escolher de novo. */
+@Composable
+private fun Tela.Ferr.escolhido(): Escolhido? {
+    val ctx = LocalContext.current
+    return remember(uri) { uri?.let { u -> Arquivos.info(ctx, u).let { Escolhido(u, nome ?: it.nome, it.tamanho) } } }
+}
 
-private fun nomeBase(n: String) = Arquivos.semExtensao(n)
+/** A explicação do motor quando ela foi escrita para a pessoa; senão, a frase geral. */
+internal fun motivo(t: Throwable, geral: String) = if (t is IllegalStateException) t.message ?: geral else geral
+
+internal fun nomeBase(n: String) = Arquivos.semExtensao(n)
 
 @Composable
-private fun ArquivoEscolhido(e: Escolhido?, aoEscolher: () -> Unit, rotulo: String = "Escolher arquivo") {
+internal fun ArquivoEscolhido(e: Escolhido?, aoEscolher: () -> Unit, rotulo: String = "Escolher arquivo") {
     if (e == null) {
         FilledTonalButton(aoEscolher, Modifier.padding(horizontal = 24.dp).botaoLargo().height(52.dp)) { Text(rotulo) }
     } else {
@@ -127,14 +138,14 @@ private fun ArquivoEscolhido(e: Escolhido?, aoEscolher: () -> Unit, rotulo: Stri
 }
 
 @Composable
-private fun rememberEscolher(tipos: Array<String>, aoEscolher: (Escolhido) -> Unit) = run {
+internal fun rememberEscolher(tipos: Array<String>, aoEscolher: (Escolhido) -> Unit) = run {
     val ctx = LocalContext.current
     rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
         if (u != null) { val i = Arquivos.info(ctx, u); aoEscolher(Escolhido(u, i.nome, i.tamanho)) }
     }.let { l -> { l.launch(tipos) } }
 }
 
-private val tiposDoc = arrayOf("application/pdf", "application/epub+zip", "application/vnd.ms-xpsdocument", "application/oxps",
+internal val tiposDoc = arrayOf("application/pdf", "application/epub+zip", "application/vnd.ms-xpsdocument", "application/oxps",
     "application/vnd.comicbook+zip", "image/*", "application/octet-stream")
 
 // ---------------- Juntar ----------------
@@ -298,13 +309,18 @@ private fun Dividir(vm: AppViewModel) {
 
 // ---------------- Organizar ----------------
 
+/** Uma folha na grade: a página [pagina] do arquivo [arquivo], ou uma em branco quando ele é -1. */
+private class FolhaNaGrade(val arquivo: Int, val pagina: Int, val imagem: Bitmap?)
+
 @Composable
 private fun Organizar(vm: AppViewModel, uriInicial: Uri?, nomeInicial: String?) {
     val ctx = LocalContext.current
     val escopo = rememberCoroutineScope()
     var arq by remember { mutableStateOf(uriInicial?.let { Escolhido(it, nomeInicial ?: "documento.pdf", -1) }) }
-    var local by remember { mutableStateOf<File?>(null) }
-    val miniaturas = remember { mutableStateListOf<Bitmap>() }
+    // O primeiro é o documento; os outros são de onde vieram as páginas inseridas
+    val origens = remember { mutableStateListOf<File>() }
+    // Só cresce: a posição aqui é o nome da folha na ordem e nos giros, e uma cópia ganha um nome novo
+    val folhas = remember { mutableStateListOf<FolhaNaGrade>() }
     val ordem = remember { mutableStateListOf<Int>() }
     val giros = remember { androidx.compose.runtime.mutableStateMapOf<Int, Int>() }
     var sel by remember { mutableIntStateOf(-1) }
@@ -316,10 +332,10 @@ private fun Organizar(vm: AppViewModel, uriInicial: Uri?, nomeInicial: String?) 
         ocupado = "Lendo páginas"
         runCatching {
             val f = withContext(Dispatchers.IO) { Arquivos.copiaLocal(ctx, a.uri, a.nome) }
-            local = f
             val tmp = pastaTemp(ctx)
             val l = Mu.run { Ferramentas.miniaturas(f, 220, tmp) }
-            miniaturas.clear(); miniaturas.addAll(l)
+            origens.clear(); origens += f
+            folhas.clear(); folhas.addAll(l.mapIndexed { i, b -> FolhaNaGrade(0, i, b) })
             ordem.clear(); ordem.addAll(l.indices); giros.clear(); sel = -1
         }.onFailure { vm.avisar(motivo(it, "Não foi possível abrir o arquivo.")) }
         ocupado = null
@@ -331,18 +347,36 @@ private fun Organizar(vm: AppViewModel, uriInicial: Uri?, nomeInicial: String?) 
             vm.avisar("PDF salvo", "Abrir") { vm.abrir(dest, persistir = true) }
         }
     }
+    /** Põe uma folha depois da escolhida, ou no fim, e a deixa escolhida. */
+    fun por(novas: List<FolhaNaGrade>, giro: Int = 0) {
+        val onde = if (sel in ordem.indices) sel + 1 else ordem.size
+        novas.forEachIndexed { k, n -> folhas += n; ordem.add(onde + k, folhas.lastIndex); if (giro != 0) giros[folhas.lastIndex] = giro }
+        sel = onde
+    }
+    val inserir = rememberEscolher(tiposDoc) { a ->
+        escopo.launch {
+            ocupado = "Lendo páginas"
+            runCatching {
+                val f = withContext(Dispatchers.IO) { Arquivos.copiaLocal(ctx, a.uri, "${origens.size}_" + a.nome) }
+                val l = pastaTemp(ctx).let { tmp -> Mu.run { Ferramentas.miniaturas(f, 220, tmp) } }
+                origens += f
+                por(l.mapIndexed { i, b -> FolhaNaGrade(origens.lastIndex, i, b) })
+                vm.avisar(if (l.size == 1) "1 página inserida" else "${l.size} páginas inseridas")
+            }.onFailure { vm.avisar(motivo(it, "Não foi possível abrir o arquivo.")) }
+            ocupado = null
+        }
+    }
     Esqueleto(
         Ferramenta.ORGANIZAR.titulo,
-        if (miniaturas.isEmpty()) Ferramenta.ORGANIZAR.descricao else "Segure e arraste para mudar a ordem. Toque para girar ou excluir.",
-        { vm.voltar() }, "Salvar PDF", ordem.isNotEmpty() && local != null, {
-            val f = local ?: return@Esqueleto
+        if (folhas.isEmpty()) Ferramenta.ORGANIZAR.descricao else "Segure e arraste para mudar a ordem. Toque para girar, duplicar, excluir ou inserir depois dela.",
+        { vm.voltar() }, "Salvar PDF", ordem.isNotEmpty(), {
             val a = arq ?: return@Esqueleto
             escopo.launch {
                 ocupado = "Salvando"
                 val r = runCatching {
                     val tmp = pastaTemp(ctx)
                     val s = File(tmp, nomeBase(a.nome) + " (organizado).pdf")
-                    Mu.run { Ferramentas.organizar(f, ordem.toList(), giros.toMap(), s, tmp) }
+                    Mu.run { Ferramentas.montar(origens.toList(), ordem.map { o -> folhas[o].let { Ferramentas.Folha(it.arquivo, it.pagina, giros[o] ?: 0) } }, s, tmp) }
                     s
                 }
                 ocupado = null
@@ -350,18 +384,20 @@ private fun Organizar(vm: AppViewModel, uriInicial: Uri?, nomeInicial: String?) 
             }
         }, ocupado, rolar = false,
     ) {
-        if (miniaturas.isEmpty()) ArquivoEscolhido(arq, escolher)
+        if (folhas.isEmpty()) ArquivoEscolhido(arq, escolher)
         else {
             if (sel in ordem.indices) Row(
                 Modifier.padding(horizontal = 14.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainer).padding(6.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
-                BotaoIcone(G.ArrowLeft, { if (sel > 0) { val x = ordem.removeAt(sel); ordem.add(sel - 1, x); sel-- } })
-                BotaoIcone(G.ArrowRight, { if (sel < ordem.lastIndex) { val x = ordem.removeAt(sel); ordem.add(sel + 1, x); sel++ } })
+                BotaoIcone(G.Copy, { val o = ordem[sel]; por(listOf(folhas[o]), giros[o] ?: 0) }, descricao = "Duplicar")
+                BotaoIcone(G.Blank, { por(listOf(FolhaNaGrade(-1, 0, null))) }, descricao = "Inserir página em branco")
+                BotaoIcone(G.Insert, { inserir() }, descricao = "Inserir de outro arquivo")
+                BotaoIcone(G.ArrowLeft, descricao = "Mover para antes", aoTocar = { if (sel > 0) { val x = ordem.removeAt(sel); ordem.add(sel - 1, x); sel-- } })
+                BotaoIcone(G.ArrowRight, descricao = "Mover para depois", aoTocar = { if (sel < ordem.lastIndex) { val x = ordem.removeAt(sel); ordem.add(sel + 1, x); sel++ } })
                 BotaoIcone(G.Rotate, { val o = ordem[sel]; giros[o] = ((giros[o] ?: 0) + 90) % 360 })
                 BotaoIcone(G.Trash, { if (ordem.size > 1) { ordem.removeAt(sel); sel = -1 } else vm.avisar("O PDF precisa de pelo menos uma página.") })
-                BotaoIcone(G.Close, { sel = -1 })
             }
             val haptico = LocalHapticFeedback.current
             val grade = rememberLazyGridState()
@@ -414,7 +450,7 @@ private fun Organizar(vm: AppViewModel, uriInicial: Uri?, nomeInicial: String?) 
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 itemsIndexed(ordem, key = { _, o -> o }) { i, o ->
-                    val b = miniaturas[o]
+                    val b = folhas[o].imagem
                     val leva = o == levada
                     Column(
                         (if (leva) Modifier.zIndex(1f).graphicsLayer {
@@ -423,7 +459,7 @@ private fun Organizar(vm: AppViewModel, uriInicial: Uri?, nomeInicial: String?) 
                             }
                             scaleX = 1.06f; scaleY = 1.06f
                         } else Modifier.animateItem()).semantics {
-                            contentDescription = "Página ${o + 1}, na posição ${i + 1}"
+                            contentDescription = if (folhas[o].arquivo < 0) "Página em branco, na posição ${i + 1}" else "Página ${folhas[o].pagina + 1}, na posição ${i + 1}"
                             customActions = listOfNotNull(
                                 if (i > 0) CustomAccessibilityAction("Mover para antes") { ordem.add(i - 1, ordem.removeAt(i)); true } else null,
                                 if (i < ordem.lastIndex) CustomAccessibilityAction("Mover para depois") { ordem.add(i + 1, ordem.removeAt(i)); true } else null,
@@ -437,7 +473,7 @@ private fun Organizar(vm: AppViewModel, uriInicial: Uri?, nomeInicial: String?) 
                                 .background(Color.White).clickable { sel = if (sel == i) -1 else i },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Image(b.asImageBitmap(), null, Modifier.fillMaxSize().padding(4.dp).rotate((giros[o] ?: 0).toFloat()), contentScale = ContentScale.Fit)
+                            if (b != null) Image(b.asImageBitmap(), null, Modifier.fillMaxSize().padding(4.dp).rotate((giros[o] ?: 0).toFloat()), contentScale = ContentScale.Fit)
                         }
                         Text("${i + 1}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                     }
@@ -628,7 +664,7 @@ private fun AbrirNoLeitor(vm: AppViewModel, f: Ferramenta) {
         if (u != null) {
             vm.voltar()
             vm.abrir(u, persistir = true, modo = when (f) {
-                Ferramenta.ASSINAR -> ModoLeitor.ASSINAR; Ferramenta.TARJAR -> ModoLeitor.TARJAR; else -> ModoLeitor.FORMULARIO
+                Ferramenta.ASSINAR -> ModoLeitor.ASSINAR; Ferramenta.TARJAR -> ModoLeitor.TARJAR; Ferramenta.MEDIR -> ModoLeitor.MEDIR; else -> ModoLeitor.FORMULARIO
             })
         }
     }
@@ -638,6 +674,8 @@ private fun AbrirNoLeitor(vm: AppViewModel, f: Ferramenta) {
                 "A assinatura é desenhada à mão e colocada como anotação no PDF. Não é uma assinatura digital com certificado."
             else if (f == Ferramenta.TARJAR)
                 "Arraste sobre cada trecho. O texto, a parte da imagem e os comentários que estiverem embaixo saem do arquivo, junto com o título, o autor e o texto para leitores de tela do documento. O resultado é sempre uma cópia: o original continua com o conteúdo."
+            else if (f == Ferramenta.MEDIR)
+                "Diga a escala do desenho e toque nos pontos: a medida se prende nas linhas e nos cantos. Sem saber a escala, meça algo de tamanho conhecido e o app a calcula. Para desenhos DWG e DXF, converta antes para PDF."
             else "Os campos de texto, caixas de seleção e listas do PDF ficam tocáveis. Salve no fim para guardar o que preencheu.",
             Modifier.padding(horizontal = 24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
         )

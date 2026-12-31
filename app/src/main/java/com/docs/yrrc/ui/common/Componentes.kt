@@ -130,11 +130,13 @@ fun Modifier.sombraDoTopo(ate: Float = 0.72f, forca: Float = 0.96f): Modifier {
     return background(Brush.verticalGradient(0f to f, ate to f.copy(alpha = forca), 1f to f.copy(alpha = 0f)))
 }
 
-/** Menu com os cantos bem arredondados da One UI. */
+/** Menu de vidro fosco da One UI. Entre grupos de itens vai um [Pontilhado]. */
 @Composable
 fun Menu(aberto: Boolean, aoFechar: () -> Unit, conteudo: @Composable ColumnScope.() -> Unit) {
-    DropdownMenu(aberto, aoFechar, shape = RoundedCornerShape(26.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainer, content = conteudo)
+    CoresDoVidro {
+        DropdownMenu(aberto, aoFechar, Modifier.vidroJanela(), shape = CantoVidro, containerColor = Color.Transparent,
+            tonalElevation = 0.dp, shadowElevation = 0.dp, content = conteudo)
+    }
 }
 
 /** Escolha única dentro de um bloco de foco. */
@@ -254,6 +256,7 @@ fun descricaoPadrao(g: G): String = when (g) {
     G.Rotate -> "Girar"; G.Save -> "Salvar"; G.List -> "Sumário"; G.Moon -> "Modo noturno"; G.Info -> "Informações"
     G.Mic -> "Falar"; G.Remove -> "Tirar"
     G.ArrowRight -> "Avançar"; G.ChevronUp -> "Recolher"; G.ChevronDown -> "Expandir"; G.Convert -> "Converter"
+    G.Underline -> "Sublinhar"; G.Strike -> "Riscar"; G.Note -> "Nota"; G.Copy -> "Copiar"; G.Ruler -> "Medir"; G.Play -> "Ouvir"; G.Pause -> "Pausar"
     else -> g.name
 }
 
@@ -521,7 +524,7 @@ fun Dialogo(
     val telaGrande = with(dens) { minOf(janela.width, janela.height) / density } >= 600f
     val fracao = when { !telaGrande && emPe -> 1f; !telaGrande -> 0.6f; emPe -> 0.6f; else -> 0.375f }
     val entrada = remember { MutableTransitionState(false).apply { targetState = true } }
-    Dialog(onDismissRequest, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    Dialog(onDismissRequest, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) { CoresDoVidro {
         Box(
             Modifier.fillMaxSize().clickable(interactionSource = null, indication = null, onClick = onDismissRequest),
             contentAlignment = Alignment.BottomCenter,
@@ -529,7 +532,7 @@ fun Dialogo(
             AnimatedVisibility(entrada, enter = slideInVertically { it / 2 } + fadeIn()) {
                 Column(
                     modifier.fillMaxWidth(fracao).navigationBarsPadding().imePadding().padding(bottom = 8.dp)
-                        .clip(RoundedCornerShape(26.dp)).background(cs.surfaceContainer)
+                        .vidroJanela()
                         .clickable(interactionSource = null, indication = null) {}
                         .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 10.dp),
                 ) {
@@ -561,7 +564,7 @@ fun Dialogo(
                 }
             }
         }
-    }
+    } }
 }
 
 /** Caixa de seleção redonda da One UI: contorno vazio ou círculo cheio com o visto. */

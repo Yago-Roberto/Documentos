@@ -8,8 +8,9 @@ enum class G {
     Search, More, Plus, Clock, Tools, Back, ArrowLeft, ArrowRight, ChevronRight, ChevronDown, ChevronUp, Close,
     Check, Share, Save, Trash, Undo, Rotate, Info, Mic, Remove, Moon, List, Prender, Soltar, Convert, Mark, Pen,
     Text, Sign, Pages, ToPdf, Ocr, Merge, Split, Reorder, Rename, Pasta, Compress, Image, Copy, SelectAll, Lock,
-    Redact, Form, Camera, Bolt, Lamp, Crop, Magic, Auto, Expand, Memo, Noticia, Rico, Lista, Globo, Livro, Grade,
-    Calculo, Dados, Colchetes, Quadro, Slide, Foto, Fotos, Formas, Planta, Desenho, Legenda, Fala
+    Redact, Form, Underline, Strike, Note, Watermark, Header, Clean, Blank, Insert, Compare, Ruler, Play, Pause,
+    Camera, Bolt, Lamp, Crop, Magic, Auto, Expand, Memo, Noticia, Rico, Lista, Globo, Livro, Grade, Calculo, Dados,
+    Colchetes, Quadro, Slide, Foto, Fotos, Formas, Planta, Desenho, Legenda, Fala
 }
 
 /** Um traço do ícone, na grade de 24. Espessura zero quer dizer forma preenchida. */
@@ -243,6 +244,67 @@ internal object Desenhos {
             Traco("M13.5,8.75 H16.25", 1.6f),
             Traco("M8.75,12.75 H15.25 A1,1 0 0 1 16.25,13.75 V15 A1,1 0 0 1 15.25,16 H8.75 A1,1 0 0 1 7.75,15 V13.75 A1,1 0 0 1 8.75,12.75 Z", 1.6f),
             Traco("M7.75,18.25 H11.5", 1.6f),
+        )
+        G.Underline -> listOf(
+            Traco("M7.25,4.75 V11 A4.75,4.75 0 0 0 16.75,11 V4.75", 1.6f),
+            Traco("M5.5,19.25 H18.5", 1.6f),
+        )
+        G.Strike -> listOf(
+            Traco("M16.75,7.5 A4,3 0 0 0 12.75,4.75 H11.25 A3.75,3.6 0 0 0 9,11.25", 1.6f),
+            Traco("M7.25,16.5 A4,3 0 0 0 11.25,19.25 H12.75 A3.9,3.7 0 0 0 16.4,14.6", 1.6f),
+            Traco("M4.5,12 H19.5", 1.6f),
+        )
+        G.Note -> listOf(
+            Traco("M7,4.5 H17 A2.5,2.5 0 0 1 19.5,7 V13.5 L13.5,19.5 H7 A2.5,2.5 0 0 1 4.5,17 V7 A2.5,2.5 0 0 1 7,4.5 Z", 1.6f),
+            Traco("M19.5,13.5 H15.5 A2,2 0 0 0 13.5,15.5 V19.5", 1.6f),
+            Traco("M8.25,9 H15.75", 1.6f),
+            Traco("M8.25,12.5 H11.75", 1.6f),
+        )
+        G.Watermark -> listOf(
+            Traco("M12,4 C9,8 6.25,10.9 6.25,14.25 A5.75,5.75 0 0 0 17.75,14.25 C17.75,10.9 15,8 12,4 Z", 1.6f),
+            Traco("M9.4,14.5 A2.75,2.75 0 0 0 12,17", 1.6f),
+        )
+        G.Header -> listOf(
+            Traco("M7.5,3.75 H16.5 A2.5,2.5 0 0 1 19,6.25 V17.75 A2.5,2.5 0 0 1 16.5,20.25 H7.5 A2.5,2.5 0 0 1 5,17.75 V6.25 A2.5,2.5 0 0 1 7.5,3.75 Z", 1.6f),
+            Traco("M8.25,7.5 H12.5", 1.6f),
+            Traco("M15,16.75 H15.75", 1.6f),
+            Traco("M8.25,16.75 H11.5", 1.6f),
+        )
+        G.Clean -> listOf(
+            Traco("M19.25,4.75 L12.5,11.5", 1.6f),
+            Traco("M9.6,9.4 L14.6,14.4 L10.75,19.5 C8,19.25 5,16.25 4.5,13.25 Z", 1.6f),
+            Traco("M7.6,16.4 L9.9,14.1", 1.6f),
+        )
+        G.Blank -> listOf(
+            Traco("M7.5,3.75 H16.5 A2.5,2.5 0 0 1 19,6.25 V17.75 A2.5,2.5 0 0 1 16.5,20.25 H7.5 A2.5,2.5 0 0 1 5,17.75 V6.25 A2.5,2.5 0 0 1 7.5,3.75 Z", 1.6f),
+            Traco("M12,8.75 V15.25", 1.6f),
+            Traco("M8.75,12 H15.25", 1.6f),
+        )
+        G.Insert -> listOf(
+            Traco("M5,13.25 V17 A2.5,2.5 0 0 0 7.5,19.5 H16.5 A2.5,2.5 0 0 0 19,17 V13.25", 1.6f),
+            Traco("M12,4.5 V14", 1.6f),
+            Traco("M7.25,9.25 H16.75", 1.6f),
+        )
+        G.Compare -> listOf(
+            Traco("M9.75,5 H6.5 A2,2 0 0 0 4.5,7 V17 A2,2 0 0 0 6.5,19 H9.75", 1.6f),
+            Traco("M14.25,5 H17.5 A2,2 0 0 1 19.5,7 V17 A2,2 0 0 1 17.5,19 H14.25", 1.6f),
+            Traco("M12,3.5 V20.5", 1.6f),
+            Traco("M7,9.5 H9", 1.6f),
+            Traco("M15,9.5 H17", 1.6f),
+            Traco("M15,13.5 H17", 1.6f),
+        )
+        G.Ruler -> listOf(
+            Traco("M15.6,3.9 L20.1,8.4 L8.4,20.1 L3.9,15.6 Z", 1.6f),
+            Traco("M13,6.5 L15,8.5", 1.6f),
+            Traco("M10.3,9.2 L12.8,11.7", 1.6f),
+            Traco("M7.6,11.9 L9.6,13.9", 1.6f),
+        )
+        G.Play -> listOf(
+            Traco("M8.25,5.25 L18.5,12 L8.25,18.75 Z", 1.6f),
+        )
+        G.Pause -> listOf(
+            Traco("M8.75,5.75 V18.25", 1.6f),
+            Traco("M15.25,5.75 V18.25", 1.6f),
         )
         G.Camera -> listOf(
             Traco("M3.25,9.25 A3,3 0 0 1 6.25,6.25 H8.25 L9.4,4.6 A1,1 0 0 1 10.2,4.25 H13.8 A1,1 0 0 1 14.6,4.6 L15.75,6.25 H17.75 A3,3 0 0 1 20.75,9.25 V16.25 A3,3 0 0 1 17.75,19.25 H6.25 A3,3 0 0 1 3.25,16.25 Z", 1.6f),

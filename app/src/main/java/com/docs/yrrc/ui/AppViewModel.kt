@@ -25,7 +25,7 @@ import kotlinx.coroutines.withContext
 enum class Ferramenta(val titulo: String, val descricao: String) {
     JUNTAR("Juntar", "Une vários arquivos num PDF só, na ordem que você escolher."),
     DIVIDIR("Dividir", "Tira algumas páginas para um PDF novo, ou separa cada página num arquivo."),
-    ORGANIZAR("Organizar páginas", "Muda a ordem, gira ou exclui páginas."),
+    ORGANIZAR("Organizar páginas", "Muda a ordem, gira, duplica, exclui e insere páginas."),
     COMPRIMIR("Comprimir", "Deixa o PDF menor sem perder qualidade."),
     IMAGENS_PDF("Juntar fotos em PDF", "Junta fotos e imagens num PDF, uma por página."),
     OCR("Reconhecer texto", "Deixa pesquisar, marcar e copiar o texto de um PDF digitalizado ou de uma foto."),
@@ -33,6 +33,11 @@ enum class Ferramenta(val titulo: String, val descricao: String) {
     FORMULARIO("Preencher formulário", "Toque nos campos do PDF para preencher."),
     SENHA("Pôr ou tirar senha", "Protege um PDF com senha, ou faz uma cópia sem ela."),
     TARJAR("Tarjar trechos", "Cobre de preto e apaga de verdade o que está embaixo."),
+    COMPARAR("Comparar versões", "Mostra o que mudou entre duas versões do mesmo documento."),
+    MEDIR("Medir em escala", "Mede distâncias, perímetros e áreas de uma planta em PDF."),
+    LIMPAR("Limpar dados ocultos", "Tira do PDF o que não aparece ao ler: autor, comentários, anexos e dados das fotos."),
+    MARCA("Marca-d'água", "Põe um texto ou uma imagem no meio de todas as páginas."),
+    CABECALHO("Cabeçalho e números", "Escreve no alto e no pé das páginas, com o número de cada uma se quiser."),
     RENOMEAR("Renomear arquivos", "Troca o nome de vários arquivos de uma vez. A prévia mostra tudo antes de mudar."),
 }
 
@@ -68,7 +73,7 @@ enum class Pedido { ABRIR, CONVERTER, FIXAR }
 
 class Aviso(val texto: String, val acao: String? = null, val fazer: () -> Unit = {})
 
-enum class ModoLeitor { NORMAL, ASSINAR, FORMULARIO, TARJAR }
+enum class ModoLeitor { NORMAL, ASSINAR, FORMULARIO, TARJAR, MEDIR }
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     val recentes = Recentes(app)

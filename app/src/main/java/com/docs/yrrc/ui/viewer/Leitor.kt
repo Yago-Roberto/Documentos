@@ -90,6 +90,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.docs.yrrc.conv.Formatos
+import com.docs.yrrc.doc.Medida
+import com.docs.yrrc.doc.TipoMedida
+import com.docs.yrrc.doc.Traco
 import com.docs.yrrc.ui.AppViewModel
 import com.docs.yrrc.ui.Ferramenta
 import com.docs.yrrc.ui.ModoLeitor
@@ -100,6 +103,7 @@ import com.docs.yrrc.ui.common.Dialogo
 import com.docs.yrrc.ui.common.G
 import com.docs.yrrc.ui.common.ItemPilula
 import com.docs.yrrc.ui.common.LocalVidro
+import com.docs.yrrc.ui.common.Pontilhado
 import com.docs.yrrc.ui.common.Menu
 import com.docs.yrrc.ui.common.fonteVidro
 import com.docs.yrrc.ui.common.sombraDoTopo
@@ -159,6 +163,7 @@ fun Leitor(vm: AppViewModel, tela: Tela.Leitor) {
             ModoLeitor.ASSINAR -> e.ferramenta = Ferr.ASSINAR
             ModoLeitor.FORMULARIO -> vm.avisar("Toque nos campos para preencher.")
             ModoLeitor.TARJAR -> e.ferramenta = Ferr.TARJAR
+            ModoLeitor.MEDIR -> e.ferramenta = Ferr.MEDIR
             ModoLeitor.NORMAL -> {}
         }
     }
@@ -172,6 +177,9 @@ fun Leitor(vm: AppViewModel, tela: Tela.Leitor) {
     var irPara by remember { mutableStateOf(false) }
     var pedirTexto by remember { mutableStateOf<Pair<Int, Pair<Offset, Float>>?>(null) }
     var pedirAssinatura by remember { mutableStateOf(false) }
+    var notaNova by remember { mutableStateOf(false) }
+    // Página em que a leitura em texto corrido começa
+    var lendo by remember { mutableStateOf<Int?>(null) }
     var apagarPerg by remember { mutableStateOf<Triple<Int, Int, Unit>?>(null) }
     var zoom by remember { mutableFloatStateOf(1f) }
     val lista = rememberLazyListState()
@@ -195,7 +203,9 @@ fun Leitor(vm: AppViewModel, tela: Tela.Leitor) {
     // Trocar de ferramenta fixa a assinatura que estava solta e desfaz a seleção de texto
     LaunchedEffect(e.ferramenta) { e.comStylus = false; if (e.ferramenta != Ferr.ASSINAR) e.fixarAssinatura(); if (e.ferramenta != null) e.selecao = null }
 
-    BackHandler(enabled = e.ferramenta != null) { if (e.posta != null) e.posta = null else e.ferramenta = null }
+    var pedirEscala by remember { mutableStateOf(false) }
+    LaunchedEffect(e.ferramenta) { if (e.ferramenta == Ferr.MEDIR) { if (e.escalaMedida == null) pedirEscala = true } else e.medindo = null }
+    BackHandler(enabled = e.ferramenta != null) { if (e.medindo != null) e.medindo = null else if (e.posta != null) e.posta = null else e.ferramenta = null }
     BackHandler(enabled = buscando && e.ferramenta == null) { buscando = false; e.limparBusca() }
     BackHandler(enabled = e.alterado && e.ferramenta == null && !buscando) { confirmarSaida = true }
     BackHandler(enabled = e.selecao != null) { e.selecao = null }
@@ -314,13 +324,13 @@ fun Leitor(vm: AppViewModel, tela: Tela.Leitor) {
                                 }
                             }
                         }
-                        .horizontalScroll(horiz, enabled = zoom > 1.01f && (e.ferramenta == null || e.ferramenta == Ferr.CANETA && e.comStylus))
+                        .horizontalScroll(horiz, enabled = zoom > 1.01f && (e.ferramenta == null || e.ferramenta == Ferr.MEDIR || e.ferramenta == Ferr.CANETA && e.comStylus))
                 ) {
                     LazyColumn(
                         state = lista,
                         modifier = Modifier.width(maxOf(larguraDp, areaW)).fillMaxHeight(),
                         userScrollEnabled = e.ferramenta == null || e.ferramenta == Ferr.TEXTO || e.ferramenta == Ferr.APAGAR ||
-                            e.ferramenta == Ferr.ASSINAR || e.ferramenta == Ferr.CANETA && e.comStylus,
+                            e.ferramenta == Ferr.ASSINAR || e.ferramenta == Ferr.MEDIR || e.ferramenta == Ferr.CANETA && e.comStylus,
                         contentPadding = PaddingValues(top = if (cromo) 112.dp else 40.dp, bottom = if (cromo) 180.dp else 40.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
@@ -407,11 +417,14 @@ fun Leitor(vm: AppViewModel, tela: Tela.Leitor) {
                                 if (e.pendente) vm.avisar("Salve as mudanças antes de converter.")
                                 else if (e.diferente) vm.avisar("Abra a cópia salva para converter.") else vm.converter(listOf(e.uri))
                             })
+                            Pontilhado()
                             if (e.sumario.isNotEmpty()) DropdownMenuItem({ Text("Sumário") }, { menu = false; verSumario = true })
                             DropdownMenuItem({ Text("Ir para página") }, { menu = false; irPara = true })
+                            DropdownMenuItem({ Text("Ler como texto") }, { menu = false; e.selecao = null; lendo = paginaAtual })
                             if (e.total > 1 && livro == null && larga >= 600.dp) DropdownMenuItem({ Text(if (duasPaginas) "Uma página por vez" else "Duas páginas lado a lado") }, { menu = false; vm.alternarDuasPaginas() })
                             if (outraJanela) DropdownMenuItem({ Text("Abrir outro ao lado") }, { menu = false; outro.launch(arrayOf("*/*")) })
                             DropdownMenuItem({ Text(if (noturno) "Páginas claras" else "Modo noturno") }, { menu = false; vm.alternarNoturno() })
+                            Pontilhado()
                             DropdownMenuItem({ Text("Copiar texto da página") }, {
                                 menu = false
                                 e.copiarTexto(paginaAtual) { t ->
@@ -421,6 +434,8 @@ fun Leitor(vm: AppViewModel, tela: Tela.Leitor) {
                             })
                             if (e.ehPdf && !e.doOffice) DropdownMenuItem({ Text("Reconhecer texto") }, { menu = false; e.reconhecer() })
                             if (e.ehPdf) DropdownMenuItem({ Text("Tarjar trechos") }, { menu = false; e.ferramenta = Ferr.TARJAR })
+                            if (e.ehPdf) DropdownMenuItem({ Text("Medir em escala") }, { menu = false; e.ferramenta = Ferr.MEDIR })
+                            Pontilhado()
                             if (e.ehPdf) {
                                 if (e.pendente) DropdownMenuItem({ Text("Salvar") }, { menu = false; e.salvar { ok -> if (!ok) salvarCopia.launch(nomeCopia()) } })
                                 DropdownMenuItem({ Text("Salvar cópia") }, { menu = false; salvarCopia.launch(nomeCopia()) })
@@ -461,13 +476,14 @@ fun Leitor(vm: AppViewModel, tela: Tela.Leitor) {
         ) {
             Column(Modifier.navigationBarsPadding().padding(bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 val f = e.ferramenta
-                if (f != null) OpcoesFerramenta(e, f, aoNovaAssinatura = { pedirAssinatura = true })
+                if (f == Ferr.MEDIR) OpcoesMedir(e) { pedirEscala = true } else if (f != null) OpcoesFerramenta(e, f, aoNovaAssinatura = { pedirAssinatura = true })
                 Spacer(Modifier.height(10.dp))
                 val sel = e.selecao
                 if (sel != null) BarraSelecao(
                     podeMarcar = e.ehPdf, marcada = sel.anotacao >= 0,
                     aoCopiar = { copiar(sel.conteudo); e.selecao = null },
-                    aoMarcar = { if (sel.anotacao >= 0) e.apagarIndice(sel.pagina, sel.anotacao) else e.marcarSelecao() },
+                    aoMarcar = { if (sel.anotacao >= 0) e.apagarIndice(sel.pagina, sel.anotacao) else e.marcarSelecao(it) },
+                    aoNota = { notaNova = true },
                     aoTudo = { e.selecionarTudo() },
                     aoBuscar = { e.selecao = null; buscando = true; e.buscar(sel.conteudo.lineSequence().first().take(100)) },
                     aoEnviar = { enviarTexto(ctx, sel.conteudo) },
@@ -507,6 +523,8 @@ fun Leitor(vm: AppViewModel, tela: Tela.Leitor) {
 
     }
 
+    lendo?.let { p -> Leitura(e, p) { pagina -> lendo = null; escopo.launch { lista.scrollToItem(pagina / colunas) } } }
+
     // ---------- Diálogos ----------
     if (confirmarSaida) Dialogo(
         onDismissRequest = { confirmarSaida = false },
@@ -530,6 +548,32 @@ fun Leitor(vm: AppViewModel, tela: Tela.Leitor) {
             text = { CampoLinha(t, { t = it }, dica = "Escreva aqui", focar = true, umaLinha = false) },
             confirmButton = { TextButton({ if (t.isNotBlank()) e.texto(pag, pos.first, pos.second, t.trim()); pedirTexto = null }) { Text("Colocar") } },
             dismissButton = { TextButton({ pedirTexto = null }) { Text("Cancelar") } },
+            outroBotao = { TextButton({ if (t.isNotBlank()) e.porNota(pag, pos.first, pos.second, t.trim()); pedirTexto = null }) { Text("Como nota") } },
+        )
+    }
+
+    if (pedirEscala) DialogoEscala(e) { pedirEscala = false }
+
+    if (notaNova) {
+        var t by remember { mutableStateOf("") }
+        Dialogo(
+            onDismissRequest = { notaNova = false },
+            title = { Text("Nota") },
+            text = { CampoLinha(t, { t = it }, dica = "Escreva sobre o trecho", focar = true, umaLinha = false) },
+            confirmButton = { TextButton({ if (t.isNotBlank()) e.marcarSelecao(nota = t.trim()); notaNova = false }) { Text("Salvar") } },
+            dismissButton = { TextButton({ notaNova = false }) { Text("Cancelar") } },
+        )
+    }
+
+    e.nota?.let { n ->
+        var t by remember(n) { mutableStateOf(n.texto) }
+        Dialogo(
+            onDismissRequest = { e.nota = null },
+            title = { Text("Nota") },
+            text = { CampoLinha(t, { t = it }, nome = "Texto da nota", umaLinha = false) },
+            confirmButton = { TextButton({ e.mudarNota(n, t.trim()) }) { Text("Salvar") } },
+            dismissButton = { TextButton({ e.nota = null }) { Text("Cancelar") } },
+            outroBotao = { TextButton({ e.nota = null; e.apagarIndice(n.pagina, n.indice) }) { Text("Excluir") } },
         )
     }
 
@@ -594,7 +638,7 @@ fun Leitor(vm: AppViewModel, tela: Tela.Leitor) {
                         }.padding(start = (s.nivel * 14).dp, top = 10.dp, bottom = 10.dp),
                     ) {
                         Text(s.titulo, Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        if (s.pagina >= 0) Text("${s.pagina + 1}", color = cs.onSurfaceVariant)
+                        if (s.pagina >= 0) Text("${s.pagina + 1}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -742,24 +786,94 @@ private fun BarraSimples(aoPdf: () -> Unit, aoSumario: (() -> Unit)?, aoConverte
     }
 }
 
-/** O que dá para fazer com o texto selecionado. Fica no lugar da barra de edição, ao alcance do polegar. */
+/**
+ * O que dá para fazer com o texto selecionado. Fica no lugar da barra de edição, ao alcance do polegar. Num PDF, os jeitos
+ * de marcar vêm numa segunda barra, em cima.
+ */
 @Composable
-private fun BarraSelecao(podeMarcar: Boolean, marcada: Boolean, aoCopiar: () -> Unit, aoMarcar: () -> Unit, aoTudo: () -> Unit,
-                         aoBuscar: () -> Unit, aoEnviar: () -> Unit) {
+private fun BarraSelecao(podeMarcar: Boolean, marcada: Boolean, aoCopiar: () -> Unit, aoMarcar: (Traco) -> Unit, aoNota: () -> Unit,
+                         aoTudo: () -> Unit, aoBuscar: () -> Unit, aoEnviar: () -> Unit) {
+    if (podeMarcar) {
+        BarraDeAcoes(
+            if (marcada) listOf(Triple(G.Trash, "Desmarcar") { aoMarcar(Traco.FUNDO) })
+            else listOf(Triple(G.Mark, "Marcar") { aoMarcar(Traco.FUNDO) }, Triple(G.Underline, "Sublinhar") { aoMarcar(Traco.EMBAIXO) },
+                Triple(G.Strike, "Riscar") { aoMarcar(Traco.NO_MEIO) }, Triple(G.Note, "Nota", aoNota)),
+        )
+        Spacer(Modifier.height(8.dp))
+    }
+    BarraDeAcoes(listOf(Triple(G.Copy, "Copiar", aoCopiar), Triple(G.SelectAll, "Tudo", aoTudo), Triple(G.Search, "Pesquisar", aoBuscar),
+        Triple(G.Share, "Compartilhar", aoEnviar)))
+}
+
+@Composable
+private fun BarraDeAcoes(itens: List<Triple<G, String, () -> Unit>>) {
     val cs = MaterialTheme.colorScheme
     Row(Modifier.vidro(RoundedCornerShape(33.dp)).padding(7.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        val itens = buildList {
-            add(Triple(G.Copy, "Copiar", aoCopiar))
-            if (podeMarcar) add(if (marcada) Triple(G.Trash, "Desmarcar", aoMarcar) else Triple(G.Mark, "Marcar", aoMarcar))
-            add(Triple(G.SelectAll, "Tudo", aoTudo))
-            add(Triple(G.Search, "Pesquisar", aoBuscar))
-            add(Triple(G.Share, "Compartilhar", aoEnviar))
-        }
         itens.forEach { (g, r, acao) ->
-            // "Compartilhar" é o nome mais largo: os outros cedem espaço para ele caber inteiro
-            ItemPilula(g, r, false, cs.onBackground, Modifier.width(if (g == G.Share) 80.dp else 62.dp), Modifier.clickable(role = Role.Button, onClick = acao))
+            ItemPilula(g, r, false, cs.onBackground, Modifier.width(82.dp), Modifier.clickable(role = Role.Button, onClick = acao))
         }
     }
+}
+
+/** Medir: o que se mede, a escala, o valor da medida em andamento e os botões de confirmar e desfazer. */
+@Composable
+private fun OpcoesMedir(e: EstadoLeitor, aoEscala: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val m = e.medida
+    Column(Modifier.padding(horizontal = 12.dp).vidro(RoundedCornerShape(26.dp)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            TipoMedida.entries.forEach { t -> com.docs.yrrc.ui.common.Pilula(t.nome, t == e.tipoMedida) { e.mudarTipoMedida(t) } }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(aoEscala) { Text(e.escalaMedida?.let { Medida.escalaEscrita(it) } ?: "Escala") }
+            Text(
+                when {
+                    e.escalaMedida == null && m?.pronta == true -> "Diga a escala"
+                    m == null -> "Toque nos pontos"
+                    !m.pronta -> "Toque no próximo ponto"
+                    else -> m.valor
+                },
+                Modifier.widthIn(min = 120.dp).padding(horizontal = 6.dp), color = cs.onBackground, fontSize = 16.sp,
+                fontWeight = if (m?.pronta == true) FontWeight.SemiBold else FontWeight.Normal,
+            )
+            if (m == null) {
+                BotaoIcone(G.Undo, { e.desfazer() }, tamanho = 38.dp, tint = if (e.podeDesfazer) cs.onBackground else cs.outline)
+                BotaoIcone(G.Check, { e.ferramenta = null }, tamanho = 38.dp, tint = cs.primary)
+            } else {
+                BotaoIcone(G.Undo, { e.tirarPontoDaMedida() }, tamanho = 38.dp, descricao = "Tirar o último ponto")
+                BotaoIcone(G.Check, { if (e.escalaMedida == null) aoEscala() else e.gravarMedida() }, tamanho = 38.dp,
+                    tint = if (m.pronta) cs.primary else cs.outline, descricao = "Gravar a medida")
+            }
+        }
+    }
+}
+
+/** A escala escrita no carimbo da planta ou, com uma distância marcada, tirada do tamanho real dela. */
+@Composable
+private fun DialogoEscala(e: EstadoLeitor, aoFechar: () -> Unit) {
+    val m = e.medida?.takeIf { it.pronta && it.tipo != TipoMedida.AREA }
+    var escala by remember { mutableStateOf(e.escalaMedida?.let { Medida.escalaEscrita(it).removePrefix("1:") } ?: "") }
+    var real by remember { mutableStateOf("") }
+    // No papel, a medida tem este tamanho; dividir o real por ele dá a escala
+    val nova = if (m != null && real.isNotBlank()) Medida.lerNumero(real)?.let { (it / m.copy(escala = 1f).comprimento).toFloat() } else Medida.lerNumero(escala)
+    val numeros = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+    Dialogo(
+        onDismissRequest = aoFechar,
+        title = { Text("Escala do desenho") },
+        text = {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("1 : ", fontSize = 18.sp)
+                    CampoLinha(escala, { escala = it.take(9); real = "" }, dica = "50", nome = "Escala, um para", focar = true, teclado = numeros)
+                }
+                Spacer(Modifier.height(14.dp))
+                if (m != null) CampoLinha(real, { real = it.take(9) }, dica = "Ou o tamanho real do trecho marcado, em metros", teclado = numeros)
+                else Text("Não sabe a escala? Feche, marque uma distância que você conhece e volte aqui.", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
+        confirmButton = { TextButton({ if (nova != null) { e.escalaMedida = nova; aoFechar() } }, enabled = nova != null) { Text("Usar") } },
+        dismissButton = { TextButton(aoFechar) { Text("Fechar") } },
+    )
 }
 
 @Composable

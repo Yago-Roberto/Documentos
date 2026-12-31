@@ -26,6 +26,10 @@ import com.docs.yrrc.doc.DocAberto
 import com.docs.yrrc.doc.ItemSumario
 import com.docs.yrrc.doc.Reconhecer
 import com.docs.yrrc.doc.Selecao
+import com.docs.yrrc.doc.Traco
+import com.docs.yrrc.doc.Medida
+import com.docs.yrrc.doc.Medidor
+import com.docs.yrrc.doc.TipoMedida
 import com.docs.yrrc.ui.common.Miniaturas
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -34,7 +38,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-enum class Ferr(val rotulo: String) { MARCAR("Marcar"), CANETA("Caneta"), TEXTO("Texto"), ASSINAR("Assinar"), APAGAR("Excluir"), TARJAR("Tarjar") }
+enum class Ferr(val rotulo: String) { MARCAR("Marcar"), CANETA("Caneta"), TEXTO("Texto"), ASSINAR("Assinar"), APAGAR("Excluir"), TARJAR("Tarjar"), MEDIR("Medir") }
 
 data class CorAnot(val nome: String, val cor: Color) {
     val rgb get() = floatArrayOf(cor.red, cor.green, cor.blue)
@@ -51,6 +55,9 @@ val coresAnotacao = listOf(
 
 /** Assinatura solta na página, em pontos, que ainda dá para mover e aumentar. */
 data class Posta(val pagina: Int, val x: Float, val y: Float, val largura: Float)
+
+/** Comentário preso à anotação [indice] da [pagina]. */
+data class Nota(val pagina: Int, val indice: Int, val texto: String)
 
 /** Estado do leitor de um documento. */
 class EstadoLeitor(private val ctx: Context, val uri: Uri, val nome: String, private val escopo: CoroutineScope) {
@@ -337,10 +344,77 @@ class EstadoLeitor(private val ctx: Context, val uri: Uri, val nome: String, pri
         escopo.launch { val t = d.letras(pagina); if (t.letras.isNotEmpty()) selecao = Selecao(pagina, t, 0, t.letras.size) }
     }
 
-    fun marcarSelecao() {
+    /** Sublinhado e riscado têm cor própria: o amarelo do marca-texto quase não aparece num traço fino. */
+    fun marcarSelecao(traco: Traco = Traco.FUNDO, nota: String? = null) {
         val d = doc ?: return
         val s = selecao ?: return
-        escopo.launch { d.marcarFaixas(s.pagina, s.texto.faixas(s.ini, s.fim), cor(Ferr.MARCAR).rgb); registrar(s.pagina) }
+        val c = when (traco) { Traco.FUNDO -> cor(Ferr.MARCAR); Traco.EMBAIXO -> coresAnotacao[2]; Traco.NO_MEIO -> coresAnotacao[3] }
+        escopo.launch { d.marcarFaixas(s.pagina, s.texto.faixas(s.ini, s.fim), c.rgb, traco, nota); registrar(s.pagina) }
+    }
+
+    // ---------- Medir ----------
+
+    var tipoMedida by mutableStateOf(TipoMedida.DISTANCIA)
+    /** Nula até a pessoa dizer a escala: uma medida numa escala inventada engana. */
+    var escalaMedida by mutableStateOf<Float?>(null)
+    /** A página e os pontos da medida em andamento. */
+    var medindo by mutableStateOf<Pair<Int, List<Pair<Float, Float>>>?>(null)
+    val medida get() = medindo?.let { Medida(tipoMedida, it.second, escalaMedida ?: 1f) }
+    private val linhas = HashMap<Pair<Int, Int>, List<FloatArray>>()
+
+    /** Lê as linhas do desenho antes do primeiro toque, para ele já se prender nelas. */
+    fun prepararMedida(pagina: Int) {
+        val d = doc ?: return
+        val k = pagina to (versoes[pagina] ?: 0)
+        if (k in linhas) return
+        linhas[k] = emptyList()
+        escopo.launch { runCatching { d.linhas(pagina) }.onSuccess { linhas[k] = it } }
+    }
+
+    private fun preso(pagina: Int, px: Offset, escala: Float, alcance: Float): Pair<Float, Float> {
+        val p = pt(pagina, px, escala)
+        return Medidor.prender(linhas[pagina to (versoes[pagina] ?: 0)].orEmpty(), p.x, p.y, alcance / escala) ?: (p.x to p.y)
+    }
+
+    /** Mais um ponto. Uma distância com os dois pontos feitos recomeça. */
+    fun pontoDaMedida(pagina: Int, px: Offset, escala: Float, alcance: Float) {
+        val p = preso(pagina, px, escala, alcance)
+        val m = medindo?.takeIf { it.first == pagina && !(tipoMedida == TipoMedida.DISTANCIA && it.second.size >= 2) }
+        medindo = pagina to (m?.second.orEmpty() + p)
+    }
+
+    /** Leva o último ponto para onde o dedo está. */
+    fun moverPontoDaMedida(pagina: Int, px: Offset, escala: Float, alcance: Float) {
+        val m = medindo?.takeIf { it.first == pagina && it.second.isNotEmpty() } ?: return
+        medindo = pagina to (m.second.dropLast(1) + preso(pagina, px, escala, alcance))
+    }
+
+    fun tirarPontoDaMedida() { medindo = medindo?.let { (p, l) -> if (l.size > 1) p to l.dropLast(1) else null } }
+
+    fun mudarTipoMedida(t: TipoMedida) { tipoMedida = t; if (t == TipoMedida.DISTANCIA) medindo = medindo?.let { it.first to it.second.take(2) } }
+
+    fun gravarMedida() {
+        val d = doc ?: return
+        val pagina = medindo?.first ?: return
+        val m = medida?.takeIf { it.pronta && escalaMedida != null } ?: return
+        medindo = null
+        escopo.launch { runCatching { d.medir(pagina, m) }.onSuccess { mudou(pagina) }.onFailure { aviso("Não foi possível gravar a medida.") } }
+    }
+
+    /** Nota aberta para ler ou mudar. */
+    var nota by mutableStateOf<Nota?>(null)
+
+    /** Nota solta no ponto tocado, para páginas sem texto ou para um lugar que não é texto. */
+    fun porNota(pagina: Int, px: Offset, escala: Float, conteudo: String) {
+        val d = doc ?: return
+        val p = pt(pagina, px, escala)
+        escopo.launch { d.nota(pagina, p.x, p.y, conteudo, coresAnotacao[0].rgb); mudou(pagina) }
+    }
+
+    fun mudarNota(n: Nota, texto: String) {
+        val d = doc ?: return
+        nota = null
+        if (texto != n.texto) escopo.launch { d.mudarNota(n.pagina, n.indice, texto); mudou(n.pagina) }
     }
 
     fun apagarEm(pagina: Int, px: Offset, escala: Float, confirmado: Boolean = true, aoAchar: (Int) -> Unit = {}) {
@@ -365,7 +439,7 @@ class EstadoLeitor(private val ctx: Context, val uri: Uri, val nome: String, pri
         val p = pt(pagina, px, escala)
         escopo.launch {
             when (val c = d.tocarCampo(pagina, p.x, p.y)) {
-                null -> aoNada()
+                null -> d.notaEm(pagina, p.x, p.y)?.let { (i, t) -> nota = Nota(pagina, i, t) } ?: aoNada()
                 Campo.Alternado -> mudou(pagina)
                 else -> campo = c
             }

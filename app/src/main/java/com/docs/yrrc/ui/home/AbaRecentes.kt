@@ -13,6 +13,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import com.docs.yrrc.ui.common.Pontilhado
 import com.docs.yrrc.ui.common.Acao
 import com.docs.yrrc.ui.common.BarraAcoes
 import com.docs.yrrc.ui.common.abrirEmJanela
@@ -216,6 +217,7 @@ fun AbaRecentes(vm: AppViewModel, aoBuscar: () -> Unit, aoAbrirArquivo: () -> Un
                         Menu(menu, { menu = false }) {
                             DropdownMenuItem({ Text("Selecionar") }, { menu = false; lista.firstOrNull()?.let { selecao.add(it.uri) } })
                             DropdownMenuItem({ Text("Converter arquivos") }, { menu = false; converter() })
+                            Pontilhado()
                             DropdownMenuItem({ Text(if (noturno) "Páginas claras" else "Páginas no modo noturno") },
                                 { menu = false; vm.alternarNoturno() })
                             DropdownMenuItem({ Text("Sobre o Documentos") }, { menu = false; vm.ir(Tela.Sobre) })
@@ -263,6 +265,7 @@ fun AbaRecentes(vm: AppViewModel, aoBuscar: () -> Unit, aoAbrirArquivo: () -> Un
                         DropdownMenuItem({ Text("Abrir com outro app") }, {
                             fechar(); abrirComOutro(ctx, Uri.parse(escolhidos[0].uri), null)
                         })
+                        Pontilhado()
                     }
                     DropdownMenuItem({ Text("Renomear") }, {
                         fechar(); vm.renomear.escolher(escolhidos.map { Uri.parse(it.uri) }); selecao.clear(); vm.ir(Tela.Ferr(Ferramenta.RENOMEAR))

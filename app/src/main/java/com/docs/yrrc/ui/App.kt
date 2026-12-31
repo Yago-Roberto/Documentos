@@ -23,9 +23,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import com.docs.yrrc.ui.common.LocalFundo
+import com.docs.yrrc.ui.common.atrasDoVidro
+import com.docs.yrrc.ui.common.rememberFundo
 import com.docs.yrrc.ui.home.rememberSeletorConversor
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -124,7 +128,10 @@ fun App(vm: AppViewModel) {
         }
     }
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).dragAndDropTarget({ it.trazArquivo() }, alvo)) {
+    // Os menus e os diálogos embaçam o que está desenhado aqui
+    val fundo = rememberFundo()
+    CompositionLocalProvider(LocalFundo provides fundo) {
+    Box(Modifier.fillMaxSize().atrasDoVidro(fundo).background(MaterialTheme.colorScheme.background).dragAndDropTarget({ it.trazArquivo() }, alvo)) {
         AnimatedContent(
             targetState = vm.pilha.size to vm.pilha.last(),
             transitionSpec = {
@@ -177,5 +184,6 @@ fun App(vm: AppViewModel) {
                 action = it.visuals.actionLabel?.let { a -> { TextButton({ it.performAction() }) { Text(a, color = MaterialTheme.colorScheme.inversePrimary) } } },
             ) { Text(it.visuals.message, color = MaterialTheme.colorScheme.inverseOnSurface) }
         }
+    }
     }
 }

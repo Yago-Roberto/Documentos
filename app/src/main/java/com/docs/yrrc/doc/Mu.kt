@@ -46,6 +46,11 @@ sealed interface Campo {
     data object Alternado : Campo
 }
 
+/** Como o texto é marcado. */
+enum class Traco(internal val tipo: Int) {
+    FUNDO(PDFAnnotation.TYPE_HIGHLIGHT), EMBAIXO(PDFAnnotation.TYPE_UNDERLINE), NO_MEIO(PDFAnnotation.TYPE_STRIKE_OUT)
+}
+
 /**
  * Documento aberto pelo MuPDF. Todas as funções que tocam o MuPDF são `suspend` e rodam em [Mu.thread].
  */
@@ -153,23 +158,7 @@ class DocAberto private constructor(val arquivo: File, private val doc: Document
     }
 
     /** O texto da página letra por letra, para selecionar um trecho. */
-    suspend fun letras(pagina: Int): TextoDaPagina = Mu.run {
-        val p = doc.loadPage(pagina)
-        try {
-            val st = p.toStructuredText()
-            try {
-                val letras = ArrayList<Letra>(); val linhas = ArrayList<LinhaTexto>()
-                st.blocks.orEmpty().forEachIndexed { n, b ->
-                    b.lines?.forEach { l ->
-                        val ini = letras.size
-                        l.chars?.forEach { c -> val q = c.quad; letras += Letra(c.c, floatArrayOf(q.ul_x, q.ul_y, q.ur_x, q.ur_y, q.ll_x, q.ll_y, q.lr_x, q.lr_y)) }
-                        if (letras.size > ini) linhas += LinhaTexto(ini, letras.size, l.dir?.x ?: 1f, l.dir?.y ?: 0f, n)
-                    }
-                }
-                TextoDaPagina(letras, linhas)
-            } finally { st.destroy() }
-        } finally { p.destroy() }
-    }
+    suspend fun letras(pagina: Int): TextoDaPagina = Mu.run { doc.letrasDa(pagina) }
 
     // ---------- Edição (só PDF) ----------
 
@@ -210,13 +199,14 @@ class DocAberto private constructor(val arquivo: File, private val doc: Document
         ok
     }
 
-    /** Marca os trechos de linha dados pelos quatro cantos, na ordem de [Letra.cantos]. */
-    suspend fun marcarFaixas(pagina: Int, faixas: List<FloatArray>, cor: FloatArray) = Mu.run {
+    /** Marca os trechos de linha dados pelos quatro cantos, na ordem de [Letra.cantos]. A [nota] fica presa à marcação. */
+    suspend fun marcarFaixas(pagina: Int, faixas: List<FloatArray>, cor: FloatArray, traco: Traco = Traco.FUNDO, nota: String? = null) = Mu.run {
         if (faixas.isNotEmpty()) operacao("Marcar") {
             naPaginaPdf(pagina) { p ->
-                val an = p.createAnnotation(PDFAnnotation.TYPE_HIGHLIGHT)
+                val an = p.createAnnotation(traco.tipo)
                 an.setColor(cor)
                 an.setQuadPoints(faixas.map { Quad(it[0], it[1], it[2], it[3], it[4], it[5], it[6], it[7]) }.toTypedArray())
+                if (nota != null) an.setContents(nota)
                 an.update()
             }
         }
@@ -246,7 +236,7 @@ class DocAberto private constructor(val arquivo: File, private val doc: Document
     suspend fun ehMarcacao(pagina: Int, indice: Int): Boolean = Mu.run {
         if (!ehPdf || indice < 0) return@run false
         val p = doc.loadPage(pagina) as PDFPage
-        try { p.annotations?.getOrNull(indice)?.type == PDFAnnotation.TYPE_HIGHLIGHT } finally { p.destroy() }
+        try { val t = p.annotations?.getOrNull(indice)?.type; Traco.entries.any { it.tipo == t } } finally { p.destroy() }
     }
 
     suspend fun tinta(pagina: Int, tracos: List<List<Point>>, cor: FloatArray, espessura: Float, opacidade: Float = 1f) =
@@ -298,6 +288,53 @@ class DocAberto private constructor(val arquivo: File, private val doc: Document
             val l = p.annotations ?: return@run -1
             l.indexOfLast { it.bounds.contains(x, y) && it.type != PDFAnnotation.TYPE_WIDGET }
         } finally { p.destroy() }
+    }
+
+    suspend fun medir(pagina: Int, m: Medida) = Mu.run {
+        operacao("Medir") { naPaginaPdf(pagina) { p -> Medidor.gravar(pdf!!, p, m) } }
+    }
+
+    /** As linhas retas do desenho da página. */
+    suspend fun linhas(pagina: Int): List<FloatArray> = Mu.run {
+        val p = doc.loadPage(pagina) as? PDFPage ?: return@run emptyList()
+        try { Medidor.linhas(p) } finally { p.destroy() }
+    }
+
+    /** Nota solta na página, com o ícone de comentário no ponto dado. */
+    suspend fun nota(pagina: Int, x: Float, y: Float, texto: String, cor: FloatArray) = Mu.run {
+        operacao("Nota") {
+            naPaginaPdf(pagina) { p ->
+                val an = p.createAnnotation(PDFAnnotation.TYPE_TEXT)
+                an.setRect(Rect(x, y, x + 20f, y + 20f))
+                an.setColor(cor)
+                an.setContents(texto)
+                an.update()
+            }
+        }
+    }
+
+    /** O que está escrito na nota sob o ponto e o índice dela, ou nulo se ali não há nota. O texto posto na página não conta. */
+    suspend fun notaEm(pagina: Int, x: Float, y: Float): Pair<Int, String>? = Mu.run {
+        if (!ehPdf) return@run null
+        val p = doc.loadPage(pagina) as PDFPage
+        try {
+            val l = p.annotations ?: return@run null
+            val i = l.indexOfLast {
+                it.type != PDFAnnotation.TYPE_WIDGET && it.type != PDFAnnotation.TYPE_FREE_TEXT && it.type != PDFAnnotation.TYPE_POPUP &&
+                    it.bounds.contains(x, y) && !it.contents.isNullOrBlank() && it.getObject().get(Medidor.CHAVE).isNull
+            }
+            if (i < 0) null else i to l[i].contents
+        } finally { p.destroy() }
+    }
+
+    /** Troca o texto de uma nota. Vazio, a marcação fica sem nota, e a nota solta sai da página. */
+    suspend fun mudarNota(pagina: Int, indice: Int, texto: String) = Mu.run {
+        operacao("Nota") {
+            naPaginaPdf(pagina) { p ->
+                val a = p.annotations?.getOrNull(indice) ?: return@naPaginaPdf
+                if (texto.isBlank() && a.type == PDFAnnotation.TYPE_TEXT) p.deleteAnnotation(a) else { a.setContents(texto); a.update() }
+            }
+        }
     }
 
     suspend fun apagarAnotacao(pagina: Int, indice: Int) = Mu.run {
@@ -374,3 +411,21 @@ class DocAberto private constructor(val arquivo: File, private val doc: Document
     fun escala(pagina: Int, largura: Int): Float = largura / paginas[pagina].largura
 }
 
+/** O texto de uma página letra por letra. Deve ser chamado dentro de [Mu.run]. */
+internal fun Document.letrasDa(pagina: Int): TextoDaPagina {
+    val p = loadPage(pagina)
+    return try {
+        val st = p.toStructuredText()
+        try {
+            val letras = ArrayList<Letra>(); val linhas = ArrayList<LinhaTexto>()
+            st.blocks.orEmpty().forEachIndexed { n, b ->
+                b.lines?.forEach { l ->
+                    val ini = letras.size
+                    l.chars?.forEach { c -> val q = c.quad; letras += Letra(c.c, floatArrayOf(q.ul_x, q.ul_y, q.ur_x, q.ur_y, q.ll_x, q.ll_y, q.lr_x, q.lr_y)) }
+                    if (letras.size > ini) linhas += LinhaTexto(ini, letras.size, l.dir?.x ?: 1f, l.dir?.y ?: 0f, n)
+                }
+            }
+            TextoDaPagina(letras, linhas)
+        } finally { st.destroy() }
+    } finally { p.destroy() }
+}

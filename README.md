@@ -17,19 +17,27 @@ Projeto independente, sem vínculo com a Samsung. One UI é marca da Samsung Ele
 - **Leitor:** rolagem contínua, zoom com pinça e toque duplo, pesquisa sem diferenciar maiúsculas nem acentos, sumário,
   ir para página, modo noturno, senha de PDF protegido. Segurar uma palavra seleciona o texto, para copiar, marcar,
   pesquisar ou compartilhar; a cópia sai em parágrafos, sem as quebras de linha da folha.
+- **Ler como texto:** o documento em texto corrido, na largura da tela, com a letra do tamanho que você quiser. As vozes do
+  Android leem em voz alta, só com as que funcionam sem internet.
 - **Formatos:** PDF, EPUB, MOBI, FB2, XPS, CBZ, imagens, texto, Markdown, CSV e código; Word, Excel, PowerPoint e
   OpenDocument com o motor do LibreOffice; desenhos DWG e DXF com a LibreDWG.
-- **Edição de PDF:** marca-texto sobre o texto, caneta, caixa de texto, excluir anotação, desfazer, assinatura desenhada
+- **Edição de PDF:** marca-texto, sublinhado, riscado e notas sobre o texto, nota solta na página, caneta, caixa de texto, excluir anotação, desfazer, assinatura desenhada
   ou importada de uma imagem (com o papel apagado), que se arrasta até o lugar, e formulários (texto, caixas, opções e
   listas). Salva por cima do original quando o app tem permissão de escrita, ou como cópia.
-- **Ferramentas:** juntar, dividir (extrair páginas ou separar todas), organizar páginas (arrastar, girar, excluir),
-  comprimir sem perda, juntar fotos em PDF (inclusive HEIC), assinar e preencher formulários.
+- **Ferramentas:** juntar, dividir (extrair páginas ou separar todas), organizar páginas (arrastar, girar,
+  duplicar, excluir, pôr folha em branco e inserir de outro arquivo), marca-d'água de texto ou imagem, cabeçalho, rodapé e
+  número das páginas, comprimir sem perda, juntar fotos em PDF (inclusive HEIC), assinar e preencher formulários.
+- **Comparar versões:** mostra as palavras, os desenhos e os tamanhos de página que mudaram entre dois arquivos e faz um PDF
+  com cada mudança marcada. Onde o texto passou de uma página para outra, os desenhos não são comparados.
+- **Medir em escala:** distância, perímetro e área sobre uma planta em PDF, presos às linhas do desenho. A escala é digitada
+  ou tirada de uma medida conhecida, e cada medida fica no PDF como uma cota comum.
 - **Renomear em lote:** troca o nome de vários arquivos, ou de uma pasta inteira, com prefixo, sufixo, numeração, texto
   ou expressão regular, data e dados do próprio arquivo, e separa em subpastas. Mostra a prévia antes, nunca põe um
   arquivo por cima de outro e desfaz.
 - **Proteção:** pôr senha num PDF (AES de 256 bits), fazer uma cópia sem ela e tarjar trechos. A tarja apaga o texto, os
   desenhos e os pontos de imagem que ficam embaixo, e também os comentários, os campos e as propriedades do documento que
-  poderiam guardar uma cópia. O original nunca é alterado: o resultado é sempre um arquivo novo.
+  poderiam guardar uma cópia. O original nunca é alterado: o resultado é sempre um arquivo novo. A limpeza de
+  dados ocultos tira autor, datas, comentários, anexos, scripts e os dados da câmera das fotos em JPEG.
 - **Impressão:** pelo serviço de impressão do Android, com as anotações.
 - **Tela grande:** em tablets e dobráveis abertos, tira de miniaturas ao lado do documento, duas páginas lado a lado,
   listas em duas colunas e o ponto da leitura mantido ao dobrar, abrir ou girar. Meio aberto como livro, cada página fica

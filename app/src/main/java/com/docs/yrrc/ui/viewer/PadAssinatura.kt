@@ -58,6 +58,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.docs.yrrc.doc.Assinatura
+import com.docs.yrrc.ui.common.CoresDoVidro
+import com.docs.yrrc.ui.common.vidroJanela
 import com.docs.yrrc.ui.common.G
 import com.docs.yrrc.ui.common.Glyph
 import com.docs.yrrc.ui.common.LinhaChave
@@ -83,9 +85,9 @@ fun PadAssinatura(aoConfirmar: (List<List<Offset>>, Bitmap?) -> Unit, aoCancelar
         }
     }
     val cs = MaterialTheme.colorScheme
-    Dialog(onDismissRequest = aoCancelar) {
+    Dialog(onDismissRequest = aoCancelar) { CoresDoVidro {
         Column(
-            Modifier.widthIn(max = 520.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(cs.surfaceContainer)
+            Modifier.widthIn(max = 520.dp).fillMaxWidth().vidroJanela()
                 .verticalScroll(rememberScrollState()).padding(20.dp),
         ) {
             Text("Sua assinatura", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = cs.onBackground)
@@ -94,7 +96,7 @@ fun PadAssinatura(aoConfirmar: (List<List<Offset>>, Bitmap?) -> Unit, aoCancelar
             if (img == null) Desenhada(erro, { escolher.launch(arrayOf("image/*")) }, { aoConfirmar(it, null) }, aoCancelar)
             else DeImagem(img, { escolher.launch(arrayOf("image/*")) }, { aoConfirmar(emptyList(), it) }, { lida = null })
         }
-    }
+    } }
 }
 
 @Composable

@@ -46,10 +46,11 @@ private data class Grupo(val nome: String, val itens: List<Pair<Ferramenta, G>>)
 
 private val grupos = listOf(
     Grupo("Organizar PDF", listOf(Ferramenta.JUNTAR to G.Merge, Ferramenta.DIVIDIR to G.Split,
-        Ferramenta.ORGANIZAR to G.Reorder, Ferramenta.COMPRIMIR to G.Compress, Ferramenta.IMAGENS_PDF to G.Image, Ferramenta.OCR to G.Ocr)),
+        Ferramenta.ORGANIZAR to G.Reorder, Ferramenta.COMPRIMIR to G.Compress, Ferramenta.IMAGENS_PDF to G.Image, Ferramenta.OCR to G.Ocr,
+        Ferramenta.MARCA to G.Watermark, Ferramenta.CABECALHO to G.Header)),
     Grupo("Assinar e preencher", listOf(Ferramenta.ASSINAR to G.Sign, Ferramenta.FORMULARIO to G.Form)),
-    Grupo("Proteger", listOf(Ferramenta.SENHA to G.Lock, Ferramenta.TARJAR to G.Redact)),
-    Grupo("Arquivos", listOf(Ferramenta.RENOMEAR to G.Rename)),
+    Grupo("Proteger", listOf(Ferramenta.SENHA to G.Lock, Ferramenta.TARJAR to G.Redact, Ferramenta.LIMPAR to G.Clean)),
+    Grupo("Arquivos", listOf(Ferramenta.COMPARAR to G.Compare, Ferramenta.MEDIR to G.Ruler, Ferramenta.RENOMEAR to G.Rename)),
 )
 
 /** Abre o seletor de arquivos direto e leva os escolhidos ao conversor. Cancelar não muda de tela. */

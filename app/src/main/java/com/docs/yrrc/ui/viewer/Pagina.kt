@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -132,9 +133,11 @@ fun Pagina(
     val cliques = remember(i) { Cliques() }
     val ponteiro = when (ferramenta) {
         null, Ferr.MARCAR, Ferr.TEXTO -> PointerIcon.Text
-        Ferr.CANETA, Ferr.TARJAR -> PointerIcon.Crosshair
+        Ferr.CANETA, Ferr.TARJAR, Ferr.MEDIR -> PointerIcon.Crosshair
         else -> PointerIcon.Default
     }
+
+    if (ferramenta == Ferr.MEDIR) LaunchedEffect(i, versao) { e.prepararMedida(i) }
 
     val gestos = when (ferramenta) {
         Ferr.CANETA -> Modifier.pointerInput(i, ferramenta, escala) {
@@ -173,6 +176,19 @@ fun Pagina(
         }
         Ferr.APAGAR -> Modifier.pointerInput(i, ferramenta, escala) {
             detectTapGestures(onTap = { e.apagarEm(i, it, escala) })
+        }
+        // Tocar põe um ponto; sem soltar o dedo, dá para levá-lo ao lugar certo. Com dois dedos, o zoom continua valendo
+        Ferr.MEDIR -> Modifier.pointerInput(i, ferramenta, escala) {
+            val alcance = 14.dp.toPx()
+            awaitEachGesture {
+                val d = awaitFirstDown()
+                val ps = awaitLongPressOrCancellation(d.id)
+                if (ps != null) {
+                    e.pontoDaMedida(i, ps.position, escala, alcance)
+                    drag(ps.id) { e.moverPontoDaMedida(i, it.position, escala, alcance); it.consume() }
+                    currentEvent.changes.forEach { it.consume() }
+                } else if (currentEvent.changes.size == 1 && currentEvent.changes[0].let { it.changedToUp() }) e.pontoDaMedida(i, d.position, escala, alcance)
+            }
         }
         null -> Modifier.pointerInput(i, escala) {
             detectTapGestures(
@@ -247,6 +263,21 @@ fun Pagina(
                 if (t.size > 1) {
                     val p = Path().apply { moveTo(t[0].x, t[0].y); t.drop(1).forEach { lineTo(it.x, it.y) } }
                     drawPath(p, corTraco, style = st)
+                }
+            }
+            // Medida em andamento
+            e.medindo?.takeIf { it.first == i && ferramenta == Ferr.MEDIR }?.let { (_, l) ->
+                val pts = l.map { Offset((it.first - tam.x0) * escala, (it.second - tam.y0) * escala) }
+                val azul = Color(0xFF0F5FB8)
+                pts.zipWithNext { p, q -> drawLine(azul, p, q, 2.dp.toPx(), StrokeCap.Round) }
+                if (e.tipoMedida == com.docs.yrrc.doc.TipoMedida.AREA && pts.size > 2) {
+                    drawPath(Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) }; close() }, azul.copy(alpha = 0.15f))
+                    drawLine(azul, pts.last(), pts[0], 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
+                }
+                pts.forEachIndexed { k, p ->
+                    drawCircle(Color.White, 5.dp.toPx(), p); drawCircle(azul, 5.dp.toPx(), p, style = Stroke(2.dp.toPx()))
+                    // Mira no último ponto, que é o que o dedo cobre
+                    if (k == pts.lastIndex) drawCircle(azul.copy(alpha = 0.35f), 16.dp.toPx(), p, style = Stroke(1.5.dp.toPx()))
                 }
             }
             // Faixa de marcação em andamento
